@@ -1,0 +1,23 @@
+% Report lifecycle (Modqueue item). Sized for one column.
+% Statement lines: 146-148.
+\begin{tikzpicture}[fsm]
+  \node[fsm start] (start)     at (4.3, 1.9) {};
+  \node[fsm state] (pending)   at (4.3, 0) {Pending};
+  \node[fsm state] (escalated) at (4.3, -2.4) {Escalated};
+  \node[fsm end]   (rejected)  at (1.5, -4.8) {Rejected};
+  \node[fsm end]   (approved)  at (7.1, -4.8) {Approved};
+
+  \draw[->] (start) -- node[fsm text, right, pos=0.3] {User reports a Post or Comment} (pending);
+  \draw[->] (pending) -- node[fsm text, right] {escalates} (escalated);
+  \draw[->] (pending.west) -- node[fsm text, above left]
+        {Section Moderator\\rejects} (rejected.north);
+  \draw[->] (pending.east) -- node[fsm text, above right]
+        {Section Moderator\\approves} (approved.north);
+
+  \draw[->, fsm open] (escalated.south west) -- (rejected.north east);
+  \draw[->, fsm open] (escalated.south east) -- (approved.north west);
+  \node[fsm text] at (4.3, -4.1) {decided by\\a higher tier};
+
+  \node[fsm text, below] at (rejected.south) {no action};
+  \node[fsm text, below] at (approved.south) {Ban, or Deletion\\of the content};
+\end{tikzpicture}

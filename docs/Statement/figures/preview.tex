@@ -1,0 +1,60 @@
+% Preview of the state machine figures in the statement's own layout.
+% Not part of the statement: it only checks that every figure fits.
+\documentclass[conference]{IEEEtran}
+\usepackage{tikz}
+\input{fsm-style}
+
+% Logs the size of a figure against the width it is meant for.
+\newsavebox{\fsmbox}
+\newcommand{\fsmfigure}[2]{% #1 = file, #2 = available width
+  \sbox{\fsmbox}{\input{#1}}%
+  \typeout{FSMSIZE #1: \the\wd\fsmbox\space of \the\dimexpr#2\relax}%
+  \usebox{\fsmbox}}
+
+\begin{document}
+\title{AsianWorld\\ \LARGE State machines (preview)}
+\maketitle
+
+\noindent Solid: stated in the statement. Dashed: open decision, drawn as a proposal.
+
+\begin{figure*}[!t]
+  \centering \fsmfigure{fsm-translation}{\textwidth}
+  \caption{Translation.}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering \fsmfigure{fsm-timegate}{\textwidth}
+  \caption{Booking time-gate.}
+\end{figure*}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-request}{\columnwidth}
+  \caption{Translation Request.}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-report}{\columnwidth}
+  \caption{Report.}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-ban}{\columnwidth}
+  \caption{Ban.}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-modmail}{\columnwidth}
+  \caption{Modmail conversation.}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-participation}{\columnwidth}
+  \caption{Participation in a Private Thread.}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering \fsmfigure{fsm-thread}{\columnwidth}
+  \caption{Private Thread.}
+\end{figure}
+
+\end{document}

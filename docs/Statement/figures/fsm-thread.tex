@@ -1,0 +1,19 @@
+% Private Thread as a whole. Sized for one column.
+% Statement lines: 160, 164.
+\begin{tikzpicture}[fsm]
+  \node[fsm start]         (start)  at (1.4, 2.6) {};
+  \node[fsm state]         (open)   at (1.4, 0) {Open};
+  \node[fsm state]         (marked) at (6.8, 0) {Marked\\Deleted};
+  \node[fsm end, fsm open] (purged) at (6.8, -2.8) {Purged};
+
+  \draw[->] (start) -- node[fsm text, right, align=left, pos=0.3]
+        {started with a title\\and a first Message} (open);
+  \draw[->] (open) to[bend left=10] node[fsm text, above]
+        {at least 50\% of the\\involved Users deleted it} (marked);
+  \draw[->, fsm open] (marked) to[bend left=10] node[fsm text, below]
+        {share falls back\\below 50\%} (open);
+  \draw[->] (marked) to[loop above, min distance=7mm]
+        node[fsm text, above] {remaining Users\\exchange Messages} (marked);
+  \draw[->, fsm open] (marked) -- node[fsm text, left, align=right]
+        {last Participant\\deletes it} (purged);
+\end{tikzpicture}

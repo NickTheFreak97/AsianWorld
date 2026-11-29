@@ -1,0 +1,26 @@
+% Shared TikZ style for the AsianWorld state machine figures.
+%
+% Preamble:  \usepackage{tikz}
+%            \input{figures/fsm-style}
+% Body:      \input{figures/fsm-report}      (inside figure or figure*)
+%
+% Solid  = stated in the statement.
+% Dashed = not in the statement: an open decision, drawn as a proposal.
+%          Once decided, drop `fsm open` from the node or edge (or delete it).
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  fsm/.style = {
+    font = \scriptsize,
+    line width = 0.5pt,
+    > = {Stealth[length=1.8mm, width=1.4mm]},
+  },
+  fsm state/.style = {
+    draw, solid, rounded corners = 2.5pt,
+    minimum width = 16mm, minimum height = 7mm,
+    inner sep = 2pt, align = center,
+  },
+  fsm end/.style = {fsm state, double, double distance = 0.8pt},
+  fsm start/.style = {circle, fill, solid, minimum size = 2.2mm, inner sep = 0pt},
+  fsm open/.style = {dashed},
+  fsm text/.style = {align = center, inner sep = 2pt},
+}

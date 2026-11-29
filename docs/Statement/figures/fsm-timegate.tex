@@ -1,0 +1,32 @@
+% Time-gate of a Booking (ping and handover). Sized for the full text width (figure*).
+% Statement lines: 61, 63 and its footnote.
+\begin{tikzpicture}[fsm]
+  \node[fsm start] (start)     at (0, -1.5) {};
+  \node[fsm state] (exempt)    at (3.2, 0) {Exempt};
+  \node[fsm state] (gated)     at (3.2, -3.0) {Time-gated};
+  \node[fsm state] (contested) at (8.6, 0) {Contested};
+  \node[fsm state] (pinged)    at (8.6, -3.0) {Pinged};
+  \node[fsm end]   (released)  at (13.4, -1.5) {Released};
+
+  \draw[->] (start) -- node[fsm text, above left] {[exempted]} (exempt);
+  \draw[->] (start) -- node[fsm text, below left] {[otherwise]} (gated);
+
+  % Handover
+  \draw[->] (exempt) -- node[fsm text, above]
+        {stale, and Requested\\by another Translator} (contested);
+  \draw[->] (gated) to[bend left=12] node[fsm text, above left, pos=0.4]
+        {stale, and Requested\\by another Translator} (contested);
+  \draw[->] (contested) to[bend left=12] node[fsm text, below right, pos=0.4]
+        {owner keeps it} (gated);
+  \draw[->] (contested) to[bend left=10] node[fsm text, above right]
+        {owner hands it over} (released);
+  \draw[->, fsm open] (contested) to[bend right=10] node[fsm text, below left, pos=0.6]
+        {window elapsed} (released);
+
+  % Ping
+  \draw[->] ([yshift=1.5mm]gated.east) -- node[fsm text, above, pos=0.58]
+        {Section Moderator pings} ([yshift=1.5mm]pinged.west);
+  \draw[->] ([yshift=-1.5mm]pinged.west) -- node[fsm text, below]
+        {answer within 30 days} ([yshift=-1.5mm]gated.east);
+  \draw[->] (pinged) -- node[fsm text, below right] {30 days without answer} (released);
+\end{tikzpicture}

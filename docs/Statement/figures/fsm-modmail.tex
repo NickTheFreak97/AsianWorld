@@ -1,0 +1,23 @@
+% Modmail conversation. Sized for one column.
+% Nothing here is in the statement yet (line 145 only names Modmail): all dashed.
+\begin{tikzpicture}[fsm]
+  \node[fsm start]           (start)    at (1.4, 2.2) {};
+  \node[fsm state, fsm open] (open)     at (1.4, 0) {Unassigned};
+  \node[fsm state, fsm open] (assigned) at (7.0, 0) {Assigned};
+  \node[fsm state, fsm open] (waiting)  at (7.0, -3.0) {Awaiting\\User};
+  \node[fsm state, fsm open] (resolved) at (1.4, -3.0) {Resolved};
+
+  \draw[->, fsm open] (start) -- node[fsm text, right, pos=0.3]
+        {User or Moderator opens a conversation} (open);
+  \draw[->, fsm open] (open) to[bend left=10]
+        node[fsm text, above] {claimed, or assigned} (assigned);
+  \draw[->, fsm open] (assigned) to[bend left=10]
+        node[fsm text, below] {Moderator inactive} (open);
+  \draw[->, fsm open] (assigned) to[bend left=14]
+        node[fsm text, right] {Moderator\\replies} (waiting);
+  \draw[->, fsm open] (waiting) to[bend left=14]
+        node[fsm text, left] {User\\replies} (assigned);
+  \draw[->, fsm open] (assigned) -- node[fsm text, above left] {closed} (resolved);
+  \draw[->, fsm open] (waiting) -- node[fsm text, below] {no reply in time} (resolved);
+  \draw[->, fsm open] (resolved) -- node[fsm text, left] {new\\Message} (open);
+\end{tikzpicture}

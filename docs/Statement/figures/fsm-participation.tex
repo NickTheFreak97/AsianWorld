@@ -1,0 +1,22 @@
+% Participation of one User in one Private Thread. Sized for one column.
+% Statement lines: 158-164.
+\begin{tikzpicture}[fsm]
+  \node[fsm start]         (start)       at (0.2, 0) {};
+  \node[fsm state]         (participant) at (5.8, 0) {Participant};
+  \node[fsm state]         (invited)     at (2.4, -2.6) {Invited};
+  \node[fsm end]           (gone)        at (5.8, -2.6) {Deleted\\for this User};
+  \node[fsm end]           (declined)    at (2.4, -5.2) {Declined};
+  \node[fsm end, fsm open] (lapsed)      at (5.8, -5.2) {Lapsed};
+
+  \draw[->] (start) -- node[fsm text, above, pos=0.42]
+        {starts the Thread, or is\\its first recipient} (participant);
+  \draw[->] (start) -- node[fsm text, below left] {invited by\\a Participant} (invited);
+  \draw[->] (invited) -- node[fsm text, above left] {Accepts /\\inviter notified} (participant);
+  \draw[->] (invited) -- node[fsm text, left] {Rejects /\\inviter notified} (declined);
+  \draw[->, fsm open] (invited) -- node[fsm text, above right]
+        {expires, or revoked} (lapsed);
+
+  \draw[->] (participant) to[loop above, min distance=7mm]
+        node[fsm text, above] {sends a Message /\\other Participants notified} (participant);
+  \draw[->] (participant) -- node[fsm text, right] {deletes the Thread} (gone);
+\end{tikzpicture}

@@ -1,0 +1,64 @@
+% Translation lifecycle. Sized for the full text width (figure*).
+% Statement lines: 38-40, 59-63, 66-72, 77-79, 89, 95-101.
+\begin{tikzpicture}[fsm]
+  \node[fsm start]           (start)     at (0, 0) {};
+  \node[fsm state]           (progress)  at (3.0, 0) {In progress};
+  \node[fsm state]           (completed) at (7.4, 0) {Completed};
+  \node[fsm state]           (review)    at (11.8, 0) {In review};
+  \node[fsm state, fsm open] (changes)   at (16.0, 0) {Changes\\requested};
+  \node[fsm end]             (released)  at (3.0, 2.4) {Released};
+
+  \node[fsm state]           (approved)  at (11.8, -3.6) {Approved};
+  \node[fsm state]           (scheduled) at (8.2, -3.6) {Scheduled};
+  \node[fsm state]           (published) at (4.4, -3.6) {Published};
+  \node[fsm state]           (suspended) at (0.8, -3.6) {Temporarily\\retired};
+
+  \node[fsm end]             (retired)   at (4.4, -6.4) {Retired};
+  \node[fsm text]            (any)       at (9.6, -6.4) {\emph{any state}};
+  \node[fsm end]             (withdrawn) at (14.0, -6.4) {Withdrawn};
+
+  % Booking and progress
+  \draw[->] (start) -- node[fsm text, above] {Book}
+                       node[fsm text, below] {[allowance\\not exhausted]} (progress);
+  \draw[->] (progress) to[loop below, min distance=7mm]
+        node[fsm text, below] {report Progress} (progress);
+  \draw[->] (progress) -- node[fsm text, right, align=left]
+        {ping unanswered for 30 days\\handed over to a requester\\abandoned} (released);
+  \draw[->] (progress) -- node[fsm text, above] {[$\mathit{Progress} = 1$]} (completed);
+
+  % Quality check
+  \draw[->] (completed) to[loop above, min distance=7mm]
+        node[fsm text, above] {publish Review Request} (completed);
+  \draw[->] (completed) -- node[fsm text, above] {Reviewer\\takes charge} (review);
+  \coordinate (skip) at ([xshift=-5mm]approved.north);
+  \draw[->, rounded corners=3pt] (completed.south)
+        |- node[fsm text, above, pos=0.75] {[exempted, or Short]} ([yshift=16mm]skip)
+        -- (skip);
+  \draw[->] (review) -- node[fsm text, right] {Review completed} (approved);
+  \draw[->, fsm open] (review) to[bend left=12]
+        node[fsm text, above] {Review Notes\\handed over} (changes);
+  \draw[->, fsm open] (changes) to[bend left=12]
+        node[fsm text, below] {revision\\submitted} (review);
+
+  % Calendar and release
+  \draw[->] (approved) to[bend right=14]
+        node[fsm text, above] {slot assigned\\by a Moderator} (scheduled);
+  \draw[->, fsm open] (scheduled) to[bend right=14]
+        node[fsm text, below] {slot cancelled,\\or day missed} (approved);
+  \draw[->] (scheduled) -- node[fsm text, above]
+        {scheduled day:\\Critique posted,\\Output attached} (published);
+
+  % After release
+  \draw[->] (published) to[loop above, min distance=7mm]
+        node[fsm text, above] {Output updated\\after a quality report} (published);
+  \draw[->] (published) to[bend right=14]
+        node[fsm text, above] {retired\\temporarily} (suspended);
+  \draw[->, fsm open] (suspended) to[bend right=14]
+        node[fsm text, below] {restored} (published);
+  \draw[->] (published) -- node[fsm text, right, align=left]
+        {retired permanently,\\or on the Translator's request} (retired);
+  \draw[->, fsm open] (suspended) -- node[fsm text, below left] {made permanent} (retired);
+
+  % Withdrawal
+  \draw[->] (any) -- node[fsm text, above] {print with Italian voiceover} (withdrawn);
+\end{tikzpicture}
