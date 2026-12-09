@@ -1,32 +1,62 @@
-% Time-gate of a Booking (ping and handover). Sized for the full text width (figure*).
-% Statement lines: 61, 63 and its footnote.
+% Time-gate of a Booking (ping and handover). Sized for one column.
+% Statement: "On the Translation Process" (ping, 30 days, exemption, stale
+% and Requested, footnote) and the Ban's effect on a Translator.
+% "abandoned" frees the Translatable for a new Booking (author's decision,
+% 2026-11-29). A temporary Ban freezes the Booking: Active is left, so no
+% ping is sent and no clock runs; at the lift, the history pseudostate H
+% resumes the substate Active was in, and pings that fell due during the
+% Ban are sent then. A permanent Ban releases the Booking.
+% Every exit leads back to Available, the state of fsm-translatable where
+% a new Booking starts.
 \begin{tikzpicture}[fsm]
-  \node[fsm start] (start)     at (0, -1.5) {};
-  \node[fsm state] (exempt)    at (3.2, 0) {Exempt};
-  \node[fsm state] (gated)     at (3.2, -3.0) {Time-gated};
-  \node[fsm state] (contested) at (8.6, 0) {Contested};
-  \node[fsm state] (pinged)    at (8.6, -3.0) {Pinged};
-  \node[fsm end]   (released)  at (13.4, -1.5) {Released};
+  \node[fsm start] (bstart) at (0, 3.6) {};
+  \node[fsm state] (frozen) at (4.0, 3.7) {Frozen};
+
+  \node[fsm start]   (start)     at (2.2, 1.3) {};
+  \node[fsm history] (hist)      at (4.4, 1.3) {H};
+  \node[fsm state]   (exempt)    at (0, 0) {Exempt};
+  \node[fsm state]   (gated)     at (4.0, 0) {Time-gated};
+  \node[fsm state]   (contested) at (0, -2.6) {Contested};
+  \node[fsm state]   (pinged)    at (4.0, -2.6) {Pinged};
+  \node[fsm state]   (released)  at (2.2, -5.9) {Available};
+
+  % Active: the coordinates make room for the name and for the labels on
+  % its left and right edges.
+  \node[fsm composite, fit={(start) (hist) (exempt) (gated) (contested) (pinged)
+        (-1.55, 1.75) (5.95, -2.6)}] (active) {};
+  \node[fsm composite name] at (active.north west) {Active};
+  % Booked holds Active and Frozen.
+  \node[fsm composite, fit={(active) (frozen) (bstart) (5.95, 3.7) (active.west |- 0, 3.75)}] (booked) {};
+  \node[fsm composite name] at (booked.north west) {Booked};
+
+  % Freezing
+  \draw[->] (bstart) -- (bstart |- active.north);
+  \draw[->] (active.north -| 3.6, 0) -- node[fsm text, left] {owner Banned\\{}[temporary]} (frozen.south -| 3.6, 0);
+  \draw[->] (frozen.south -| hist) -- node[fsm text, right, pos=0.4] {Ban lifted /\\due pings\\rescheduled} (hist);
 
   \draw[->] (start) -- node[fsm text, above left] {[exempted]} (exempt);
-  \draw[->] (start) -- node[fsm text, below left] {[otherwise]} (gated);
+  \draw[->] (start) -- node[fsm text, above right] {[otherwise]} (gated);
 
   % Handover
-  \draw[->] (exempt) -- node[fsm text, above]
-        {stale, and Requested\\by another Translator} (contested);
-  \draw[->] (gated) to[bend left=12] node[fsm text, above left, pos=0.4]
-        {stale, and Requested\\by another Translator} (contested);
-  \draw[->] (contested) to[bend left=12] node[fsm text, below right, pos=0.4]
-        {owner keeps it} (gated);
-  \draw[->] (contested) to[bend left=10] node[fsm text, above right]
-        {owner hands it over} (released);
-  \draw[->, fsm open] (contested) to[bend right=10] node[fsm text, below left, pos=0.6]
-        {window elapsed} (released);
+  \draw[->] (exempt) -- node[fsm text, left] {stale, and\\Requested} (contested);
+  \draw[->] (gated) to[bend right=10]
+        node[fsm text, above, sloped] {stale, and Requested} (contested);
+  \draw[->] (contested) to[bend right=10]
+        node[fsm text, below, sloped, pos=0.4] {owner keeps it} (gated);
 
   % Ping
-  \draw[->] ([yshift=1.5mm]gated.east) -- node[fsm text, above, pos=0.58]
-        {Section Moderator pings} ([yshift=1.5mm]pinged.west);
-  \draw[->] ([yshift=-1.5mm]pinged.west) -- node[fsm text, below]
-        {answer within 30 days} ([yshift=-1.5mm]gated.east);
-  \draw[->] (pinged) -- node[fsm text, below right] {30 days without answer} (released);
+  \draw[->] (gated) to[bend left=14]
+        node[fsm text, right] {Moderator\\pings} (pinged);
+  \draw[->] (pinged) to[bend left=14]
+        node[fsm text, left, pos=0.3] {answer\\in 30 days} (gated);
+
+  % Leaving Booked
+  \draw[->, rounded corners=3pt] (contested.south) |-
+        node[fsm text, left, pos=0.3] {owner hands\\it over} (released.west);
+  \draw[->, fsm open] (contested.south east) --
+        node[fsm text, right, pos=0.35] {window\\elapsed} (released.north west);
+  \draw[->] (booked.south -| released.north) --
+        node[fsm text, right, pos=0.5] {abandoned,\\or owner\\permanently\\Banned} (released.north);
+  \draw[->, rounded corners=3pt] (pinged.south) |-
+        node[fsm text, right, pos=0.3] {30 days\\without answer} (released.east);
 \end{tikzpicture}

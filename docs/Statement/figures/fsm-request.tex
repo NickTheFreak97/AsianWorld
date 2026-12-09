@@ -1,19 +1,46 @@
-% Translation Request lifecycle. Sized for one column.
-% Statement line: 105.
+% Translation Request and its Voting. Sized for one column.
+% Statement: "On Translations Requests" (Requests, Accept with allowance,
+% owner notified; more Requests for the same Translatable make a Voting,
+% counted; every Voter notified for Acceptance and state transitions) and
+% the Ban's effect on a Translator (an Accepted Request goes back to Open
+% on a permanent Ban; Original Poster and Voters notified).
+% One Request per Translatable: the first User to ask is the Original
+% Poster (OP), the next ones are Voters. Entering Open goes through the
+% choice, so a Request back from Accepted lands in Single or Voting by its
+% count of votes.
+% Open (dashed): what other Booking releases do to an Accepted Request;
+% how a Request closes; Fulfilled.
 \begin{tikzpicture}[fsm]
-  \node[fsm start]         (start)     at (1.4, 2.4) {};
-  \node[fsm state]         (open)      at (1.4, 0) {Open};
-  \node[fsm state]         (accepted)  at (7.0, 0) {Accepted};
-  \node[fsm end, fsm open] (closed)    at (1.4, -2.8) {Closed};
-  \node[fsm end, fsm open] (fulfilled) at (7.0, -2.8) {Fulfilled};
+  \node[fsm start] (start) at (2.6, 1.5) {};
 
-  \draw[->] (start) -- node[fsm text, right, pos=0.3] {User creates the Request} (open);
-  \draw[->] (open) to[bend left=10] node[fsm text, above]
-        {Translator Accepts\\{}[allowance not exhausted] / owner notified} (accepted);
-  \draw[->, fsm open] (accepted) to[bend left=10]
-        node[fsm text, below] {Booking released} (open);
-  \draw[->, fsm open] (open) -- node[fsm text, right, align=left]
-        {withdrawn, duplicate,\\or already translated} (closed);
-  \draw[->, fsm open] (accepted) -- node[fsm text, left, align=right]
-        {Translation\\Published} (fulfilled);
+  \node[fsm start]       (ostart) at (1.6, -0.4) {};
+  \node[fsm choice]      (count)  at (2.6, -0.4) {};
+  \node[fsm state]       (single) at (0.7, -1.9) {Single};
+  \node[fsm compartment] (voting) at (4.5, -1.9)
+        {Voting \nodepart{two} another User\\requests it /\\vote counted};
+  \node[fsm composite, fit={(ostart) (single) (voting) (-0.6, 0.15) (2.6, -3.05)}] (open) {};
+  \node[fsm composite name] at (open.north west) {Open};
+
+  \node[fsm state]         (accepted)  at (2.7, -5.4) {Accepted};
+  \node[fsm end, fsm open] (fulfilled) at (2.7, -7.6) {Fulfilled};
+  \node[fsm end, fsm open] (closed)    at (-0.1, -7.6) {Closed};
+
+  \draw[->] (start) -- node[fsm text, right, pos=0.4] {first User requests\\the Translatable} (open.north -| start);
+
+  % Votes
+  \draw[->] (ostart) -- (count);
+  \draw[->] (count) -- node[fsm text, above left, pos=0.45] {[votes = 1]} (single);
+  \draw[->] (count) -- node[fsm text, above right, pos=0.45] {[votes $\geq$ 2]} (voting);
+  \draw[->] (single) -- node[fsm text, below] {another User\\requests it /\\vote counted} (voting);
+
+  % Acceptance and back to Open
+  \draw[->] (open.south -| 2.1, 0) -- node[fsm text, left, align=right, pos=0.45]
+        {Translator Accepts\\{}[allowance not\\exhausted] / OP\\and Voters notified} (accepted.north -| 2.1, 0);
+  \draw[->] (accepted.north -| 3.3, 0) -- node[fsm text, right, align=left, pos=0.55]
+        {Translator\\permanently\\Banned / OP and\\Voters notified} (open.south -| 3.3, 0);
+  \draw[->, fsm open, rounded corners=3pt] (accepted.east) -| node[fsm text, below, pos=0.3]
+        {other Booking\\release} (open.south -| 5.3, 0);
+  \draw[->, fsm open] (accepted) -- node[fsm text, right] {Translation\\published} (fulfilled);
+  \draw[->, fsm open] (open.south -| closed) -- node[fsm text, left, pos=0.7]
+        {withdrawn by\\the OP, or\\already\\translated} (closed);
 \end{tikzpicture}

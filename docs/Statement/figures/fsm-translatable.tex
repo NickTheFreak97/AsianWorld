@@ -1,0 +1,40 @@
+% Life of a Translatable: when it can be Booked. Sized for one column.
+% Statement lines: 44, 48, 69, 119-120, 184 and the Alternative flows;
+% Author's decisions (2026-11-29): "abandoned" frees the Translatable; a
+% Translatable that already has an Italian print cannot be Booked (a guard
+% on Book, not a transition out of Available). The statement widened
+% "print with Italian voiceover" to "Italian print". A permanent Ban of the
+% owner releases the Booking; a temporary one freezes it inside Booked
+% (fsm-timegate).
+% Booked is a composite state, detailed by fsm-timegate (can the owner lose
+% the Booking) and fsm-translation (the work); the small icon at its bottom
+% right is UML's mark for a state decomposed in another diagram.
+\begin{tikzpicture}[fsm]
+  \node[fsm start] (start)      at (0, 1.4) {};
+  \node[fsm state] (available)  at (0, 0) {Available};
+  \node[fsm state, minimum width=20mm, minimum height=9mm] (booked) at (0, -3.0) {Booked};
+  \node[fsm end]   (translated) at (0, -5.8) {Translated};
+  \node[fsm end]   (withdrawn)  at (4.8, -3.0) {Withdrawn};
+
+  % Decomposition icon: two linked states.
+  \draw[rounded corners=0.5pt] ([xshift=-6.0mm, yshift=1.0mm]booked.south east) rectangle ++(1.8mm, 1.1mm);
+  \draw[rounded corners=0.5pt] ([xshift=-3.0mm, yshift=1.0mm]booked.south east) rectangle ++(1.8mm, 1.1mm);
+  \draw ([xshift=-4.2mm, yshift=1.55mm]booked.south east) -- ++(1.2mm, 0);
+
+  \draw[->] (start) -- (available);
+  \draw[->] (available) to[bend left=22]
+        node[fsm text, right] {Book\\{}[not Banned,\\allowance not\\exhausted, no\\Italian print]} (booked);
+  \draw[->] (booked) to[bend left=22]
+        node[fsm text, left] {Booking released:\\ping unanswered,\\handed over,\\abandoned, or owner\\permanently Banned} (available);
+  \draw[->, fsm open] (booked) -- node[fsm text, right] {Translation\\published} (translated);
+
+  % Italian print
+  \draw[->] (booked) -- node[fsm text, above] {Italian print} (withdrawn);
+  \draw[->] (translated) to[bend left=12]
+        node[fsm text, above, sloped, pos=0.62] {Italian print} (withdrawn);
+  % The statement says a Translator "can request to retire" a Translation;
+  % that the Translatable then cannot be Booked again is the author's
+  % decision (2026-11-29).
+  \draw[->] (translated) to[bend right=12]
+        node[fsm text, below right, pos=0.5] {retire requested\\by the Translator} (withdrawn);
+\end{tikzpicture}

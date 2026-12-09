@@ -1,6 +1,14 @@
 \documentclass[conference]{IEEEtran}
+\usepackage{amssymb}
+\usepackage{amsmath}
 \usepackage{tikz}
+\usepackage[
+backend=biber,
+style=numeric
+]{biblatex}
+\addbibresource{references.bib}
 \input{figures/fsm-style}
+\usepackage[pdfencoding=auto, psdextra]{hyperref}
 
 \newsavebox{\fsmbox}
 \newcommand{\fsmfigure}[2]{% #1 = file, #2 = available width
@@ -8,6 +16,12 @@
 	\typeout{FSMSIZE #1: \the\wd\fsmbox\space of \the\dimexpr#2\relax}%
 	\usebox{\fsmbox}}
 	
+\newcounter{step}
+\renewcommand{\thestep}{\roman{step}}        % (i), (ii), …   use \arabic{step} for (1), (2), …
+\AtBeginDocument{\let\StepLabel\label}
+\newcommand{\stepeq}[1]{\refstepcounter{step}\StepLabel{#1}\overset{(\thestep)}{=}}
+\newcommand{\stepref}[1]{(\ref{#1})}
+
 \begin{document}
 	\title{AsianWorld\\ \LARGE Statement}
 	\author{\IEEEauthorblockN{Niccolò Della Rocca}
@@ -32,7 +46,7 @@
 	Each Section is partitioned in \emph{Subsections}, grouping \emph{Movies}, currently wrapping movies and shorts, and \emph{Dramas}. 
 	
 	\section{On translatables}
-	As a mean to convey the end user an impression of quality and care, we require that every subject of translation is accompanied by at least two things: a \emph{Film Fact Sheet}, encompassing at least \emph{original title}, \emph{release year}, \emph{director}, \emph{country}, \emph{genres}, \emph{cast}, \emph{translator}, \emph{quality-checker}, and a \emph{Film Critique}, that is a \emph{WYSIWYG} forum post.
+	As a mean to convey the end user an impression of quality and care, we require that every subject of translation is accompanied by at least two things: a \emph{Film Fact Sheet}, encompassing at least \emph{international title}, \emph{original title}, \emph{release year}, \emph{director}, \emph{country}, \emph{genres}, \emph{cast}, \emph{translator}, \emph{quality-checker}, and a \emph{Film Critique}, that is a \emph{WYSIWYG} forum post.
 	
 	\emph{Dramas} are a special kind of \emph{Translatable}, that are made of a number \emph{Episodes}, each of which can be assigned to a different translator, and \emph{Episodes} are sometimes grouped in \emph{Seasons}, each with a different Facts Sheet, but a common Critique.
 	
@@ -59,9 +73,16 @@
 			\hline
 			\textit{Beginner} & $[0, 5]$ & $0\rightarrow2$ \\
 			\textit{Advanced} & $(5, \infty)$ & $0\rightarrow5$ \\
+			\textit{Fansub} & $[0, \infty)$ & 12 \\
 			\hline
 		\end{tabular}
 	\end{table}
+	
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-translatable}{\columnwidth}
+		\caption{Translatable.}
+		\label{fig:fsm-translatable}
+	\end{figure}
 	
 	\subsection{On the Translation Process}
 	The Translator SHOULD periodically self-report the progress of the Translation, either via an automated system, or a communication to a Section Moderator. 
@@ -69,6 +90,12 @@
 	Section Moderators periodically check with the Translator about their progress. The Translator MUST answer the ping within 30 days, else, the Booking is released and can be handed over to someone else. A Translation can be exempted to this mechanics, because it would prevent Booking for Translatables that are not released yet or for which subtitles won't be distributed soon, which is allowed. 
 	
 	A Translation that's been stale for long enough can be Requested by another Translator, in which case the original owner of the Translation has a time window to either hand it over or maintain it, in which case regular time window apply\footnote{For example: Alice Books a Translatable whose subtitles are not available yet (so, no time-gate constraints). They forget about it when eventually subtitles release for it, then Bob wants to Book its Translation. From now on, Alice's Translation of this Translatable becomes Timegated.}.
+
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-timegate}{\columnwidth}
+		\caption{Booking time-gate.}
+		\label{fig:fsm-timegate}
+	\end{figure}
 	
 	\subsection{Quality check}
 	Once the Translation is completed, before being published, a Quality Check\footnote{Also referred to as Review.} process is required. Only a subset of Users are enabled to perform such check; Section \emph{Moderators} can always take responsibility of Quality-Checking Translations that belong to their own Section, and additionally, a Moderator can delegate a Trusted user the responsibility of Reviewing a Translation. A Moderator can grant an exemption to a User to the Review Process, allowing them to jump to the next step of the process.
@@ -98,24 +125,35 @@
 	
 	A Section Moderator must create a Film Facts Sheet for the Translatable, and attach the Translation Output there as well. 
 	
-	\begin{figure*}[!t]
-		\centering \fsmfigure{figures/fsm-translation}{\textwidth}
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-translation}{\columnwidth}
 		\caption{Translation.}
-	\end{figure*}	
+		\label{fig:fsm-translation}
+	\end{figure}
 	
 	\subsection{Alternative flows}
 	\begin{itemize}
-		\item When the Translatable is a Short, the Quality-Check process can optionally be skipped.
+		\item When the Translatable is a Short, the Quality-Check process can optionally be skipped, and Scheduling is skipped.
+		\item Translations on Shorts do not count towards the User's Level Of Experience; this prevents Users from exploiting Shorts to gain quick access to higher Experience qualifiers.
 		\item Users of the service MUST be able to report poor translation quality of a Translation to Section Moderators. The Translator can update their work, or, if nobody can take charge\footnote{Sometimes it's physically impossible: some Translatables can become unavailable because it runs out of print.}, the Translation can be temporally or permanently retired.
-		\item If a Translatable gets a print with Italian Voiceover, the Translation is immediately withdrawn irregardless of their current state. 
+		\item If a Translatable gets an Italian print, the Translation is immediately withdrawn irregardless of their current state. 
 		\item A Translator can request to retire some or all of their Translations.
 		\item A Translator can Book a Translatable that was not released yet. In this case, this Booking counts towards the Simultaneous Translations allowance for this Translator. This is true for Translatables that already released but no subtitle stream became available yet\footnote{Typically a movie releases its DVD and Bluray print 4 months after release; in this window, the movie is released but not translatable.}.
 		\item A Translatable that's already Booked cannot be Booked again, as well as one that's already been Translated.
-		\item A User of AsianWorld can report a Section Moderator that a Translatable has already been translated on a third party service, with evidence(s), in which case the Translator can abandon the Translation.
+		\item A User of AsianWorld can report a Section Moderator that a Translatable has already been translated on a third party service, with evidence(s), in which case the Translator can abandon the Translation. This causes the associated Translatable to be Bookable again.
+		\item A Translator can be a \emph{Fansub}; they must own an active representative User on  AsianWorld, and a different limit applies to simultaneous Translations: up to 12 are allowed per Fansub.
 	\end{itemize}
 
 	\subsection{On Translations Requests}
-	Users of AsianWorld can create a Translation Request. A User can open any number of Requests at a Time and a Translator can consult a list of open Translation Requests. If their allowance has enough free slots for their experience level, a Translator can Accept a Translation Request, and the owner of such Request receives a notification. 
+	Users of AsianWorld can create a Translation Request. A User can open any number of Requests at a Time and a Translator can consult a list of open Translation Requests. If their allowance has enough free slots for their experience level, a Translator can Accept a Translation Request, and the owner of such Request receives a notification.
+	
+	More than one User can create a Request for the same Translatable, in this case, the Request becomes a Voting: Requests from the same Translatable are counted and Translators can skim through existing requests filtering by Most Popular. Every Voter gets Notified for Acceptance and state transitions.
+		
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-request}{\columnwidth}
+		\caption{Translation Request.}
+		\label{fig:fsm-request}
+	\end{figure}
 	
 	\section{Forum}
 	\emph{AsianWorld} encourages discussion about Asian cinema through a \emph{Forum}. The \emph{Forum} is structured into \emph{Categories}, whereas each \emph{Section} from the previous discussion has a matching \emph{Category}, and more unrelated Categories can appear. 
@@ -155,16 +193,86 @@
 	Each Translatable's Film Facts Sheet exposes a graphical interface that allows a User\footnote{TBD: do we enforce that a Review can be dropped only if Translation Output referred to that Translatable was downloaded, and if so, do we gate behind a time check? For example a Review might be illegal before \emph{Time of Download + Translatable Duration}.} to drop a Review. A Review carries a rating in $[0, 10]$ and a comment from the user. It also exposes the list of Reviews\footnote{TBD: Is pagination needed?}.
 
 
-	\subsection{On Moderation: Modmail and Modqueue}
+	\subsection{On Moderation: Modqueue}
 	Users are able to Report a Post or Comment to a Section Moderator for a variety of reasons, related to Disclaimer violations, Copyright risks, repeated offenses. A Section Moderator from the Section the Post belongs to can Review the Report. As a result, the Report can be marked with a status that's not exposed to users that do not have sufficient privileges; it can be Rejected, Approved, or Escalated, with a text description and a date\footnote{TBD: Do we maintain a journal? How would that be persisted?}.  
 	
-	A Rejected Report does not entail any action. An Accepted Report can lead to a Ban for a User, or Deletion of Posts, Comments, and Translatables\footnote{TBD: When a Quotable element is removed: do we preserve existing quotes or redact them?}.
+	A Rejected Report does not entail any action. An Accepted Report can lead to a Ban for a User, or Deletion or Locking or Edit of Posts, Comments, and Translatables\footnote{TBD: When a Quotable element is removed: do we preserve existing quotes or redact them?}.
+
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-report}{\columnwidth}
+		\caption{Report.}
+		\label{fig:fsm-report}
+	\end{figure}
 		
-	The system keeps tracks of how many Reports from each user was Accepted or Rejected to maintain a private reliability model. 
+	The system keeps tracks of how many Reports from each user was Accepted or Rejected to maintain a private reliability model, so that Moderators can inspect Reports that are more likely to be realiable first. A basic idea for that model is that for a given User, the number of $A = \textit{Accepted Reports}$ and $R = \textit{Rejected Reports}$ are stored. We may call $p=\mathbb{P}(\textit{Report will be Accepted})$ and model $p\sim \mathrm{Beta}(\alpha, \beta)$. The basic idea is that if we call $n = A+R$ the number of decided reports and $x_i, i \in[1,n]$ are random variables representing the acceptance of Report $i$ from this User, we can say that $x_i \sim \mathrm{Bernoulli}(p)$ and that $x_i$ are all independent given $p$. Then we can update the estimate of $p$ based on $A, R$ using the following update rule:
 	
-	A Moderator can also cast a Ban on a user. A Banned user, irregardless of their Role, can not participate in any way to the service activity; they can't create Bookings, participate to Forum activities including starting new Posts, Comment, drop Reviews\footnote{TBD: Do we also provide shadowban option?}. 
+	\[
+		\begin{aligned}
+			\mathbb{P}(p \mid A, R)
+			&=
+			\frac{
+				\mathbb{P}(A, R \mid p) \cdot \mathbb{P}(p)
+			}{
+				\mathbb{P}(A, R)
+			}
+			\\[1em]
+			&=
+			\frac{
+				\mathbb{P}(A \mid p) \cdot
+				\mathbb{P}(R \mid p) \cdot
+				\mathbb{P}(p)
+			}{
+				\big(\int_{p=0}^{p=1} \mathbb{P}(A, R, p) dp\big)\cdot \mathbb{P}(p)
+			}
+			\\[1em]
+			&\stepeq{st:beta_by_marginalization}
+			\frac{
+				p^{A+\alpha-1} \cdot (1-p)^{R+\beta-1}
+			}{
+				\mathrm{B}(A+\alpha, R+\beta)
+			} \\[1em]
+			& \sim \mathrm{Beta}(A+\alpha, R+\beta)
+				\end{aligned}
+	\]
+
+	\noindent Where in the sequence, \stepref{st:beta_by_marginalization} follows by using the chain rule to transform the denominator to a conditioned probability and subsequent cancellations. We can assume uniform prior, that is, $\alpha = 1, \beta=1$, and use as reliability predictor the $q$th quantile of the CDF of the posterior. For example $r=q_{0.1}$ sampled from $\mathrm{Beta}(A+1, R+1)$. Using a quantile lower than $0.5$ helps to reduce relevance of reports from users with few decisions; otherwise it would be cheap to create scratch accounts to report a content and quickly escalate its relevance. 
 	
-	When a User is (Hard) Banned, they receive a Notification that includes the Reason of for the measure, that they can Appeal to with a Moderator\footnote{TBD: Do we include a Load Balancer? For example distribute the Subjects of Mod Mail between \textit{active} Moderators, based on last activity and current moderation backlog? In case we do, what if every moderator has been inactive for the same time (e.g. first ever decision)?}. 
+	If multiple Users report the same content, the reliability model picks the maximum $r_i$ of the reliabilities of reporters, so mass reporting by fresh accounts saturates to $q$. 
+	
+	If an Item in the modqueue is decided, every other item that references the decided one inherits the verdict and is closed. Measures against an approved Item can affect others in the queue as well: for example if a Thread in the Forum is reported and deleted by moderator, every decision on a Comment under that Thread can be pruned. 
+	
+	
+	A Moderator can also cast a Ban on a user. A Banned user, irregardless of their Role, can not participate in any way to the service activity; they can't create Bookings, participate to Forum activities including starting new Posts, Comment, drop Reviews\footnote{TBD: Do we also provide shadowban option?}, and all their Sessions are revoked.  Within limited time. 
+	
+	When a User is Banned, they receive a Notification that includes the Reason of for the measure, that they can Appeal to with a different Moderator than that who casted the ban (if applicable, that is, at least two moderators exist).\footnote{TBD: Do we include a Load Balancer? For example distribute the Subjects of Mod Mail between \textit{active} Moderators, based on last activity and current moderation backlog? In case we do, what if every moderator has been inactive for the same time (e.g. first ever decision)?}.
+
+	Bans have a \emph{duration}: a \emph{warning} ban is lifted \emph{24 hours} after the cast; \emph{temporary} Bans can last $7$ or $30$ days, and repeated offenses or serious violations may lead to a \emph{permanent} Ban. 
+	
+	A Ban affects Users differently:
+	
+	\begin{itemize}
+		\item A Basic User loses ability to interact in the Forum for the whole duration of the Ban.
+		\item A Translator with active Participations will be affected as follows: 
+				\begin{itemize}
+					\item If the Ban is temporary, the Bookings are frozen: ping are suspended (a ping that's due during the Ban period is re-scheduled at the time of lift).
+					\item If the Ban is permanent, the Bookings are released and become available for booking by someone else. 
+					\item If the Ban is temporary and longer than $7$ days, a Quality-Check in charge of the affected User, is re-assigned. 
+					\item If the Translator had a Calendar Slot scheduled for Release during the period of the Ban, such Slot is freed and reassigned. At the end of the Ban, the Translator will negotiate a new Slot.
+					\item Published Translations are preserved, unless it was the reason of the Ban itself.
+					\item Translations Requests that were Accepted are preserved unless the Ban is Permanent, in which case it goes back to Open and the Original Poster and Voters are Notified.
+				\end{itemize}
+	\end{itemize}
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-ban}{\columnwidth}
+		\caption{Ban.}
+		\label{fig:fsm-ban}
+	\end{figure}
+
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-modmail}{\columnwidth}
+		\caption{Modmail conversation.}
+		\label{fig:fsm-modmail}
+	\end{figure}
 	
 	
 	\subsection{On Private Messages}
@@ -173,18 +281,56 @@
 	A Private Thread is started by a User with another one, with a \emph{title} and a \emph{first message}. Both parties involved have the option to invite more Participants, that can Accept or Reject the invitation; who sent it, received a feedback of the decision.
 	
 	The contract is that every party involved in the Private Thread is notified for every new Message, except the Sender.
+
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-participation}{\columnwidth}
+		\caption{Participation in a Private Thread.}
+		\label{fig:fsm-participation}
+	\end{figure}
 	
-	When at least 50\% of the the involved Users delete the Private Thread, it gets marked as Deleted for everyone, encouraging remaining Users to dispose it to free their Quota. Though, the remaining Users can still exchange Messages.
+ the Private Thread, it gets marked as Deleted for everyone, encouraging remaining Users to dispose it to free their Quota. Though, the remaining Users can still exchange Messages.
+
+	\begin{figure}[!htb]
+		\centering \fsmfigure{figures/fsm-thread}{\columnwidth}
+		\caption{Private Thread.}
+		\label{fig:fsm-thread}
+	\end{figure}
 	
 	\section{On Quality Requirements}
 	\begin{itemize}
 		\item All the invariants that are decorated with \emph{MUST} (including any casing variant) are validated server-side and client-side.
 		\item The system MUST not trust uploaded user content: subtitles MUST be scanned for malformed timestamps, excessive size, file format correctness, parsing errors, encoding charset.
 		\item The system MUST protect from invalid state transitions. The Translation Process is an implicit state machine.
-		\item The system MUST use transactions, or equivalent atomic operations, to protect state changes that happen via multiple steps.
+		\item The system MUST use transactions, or equivalent atomic operations, within a service, to protect state changes that happen via multiple steps.
 		\item The system MUST authenticate every user session and check authorization for every protected server side operation (see moderation decisions, downloads).
 		\item The system MUST protect Private Correspondence with Row Level authorization check.
 		\item The system MUST sanitize User input (posts, comments), either before storing or before rendering.
-		\item The system MUST leverage idempotency for operations that can be retried. 
+		\item The system MUST leverage idempotency for operations that can be retried and to suppress redundant state updates. 
+		\item The Ban cast convergence time's P99 MUST stay within 10 seconds.\footnote{TBD: What if the banned User uses their session between cast and convergence?}
+		\item Private Correspondence and Review Notes, Notifications content, are not replicated to search engines.
+		\item Uploaded files are stored in a Quarantine Bucket before they're validated and moved to Production Bucket.
+		\item User Interface MUST comply with Apple Human Interface Guidelines\cite{AppleHIG}.
+		\item Fault must be isolated: for example if the Forum is down, Users can still access Translation outputs.
+		\item User Interface MUST comply with WCAG2ICT\cite{W3C_WCAG2ICT}.
 	\end{itemize}
+
+	\section{AI Assistance Disclosure}
+	\begin{table}[ht]
+		\renewcommand{\arraystretch}{1.2}
+		\caption{AI Disclosure Revisions table.}
+		\label{tab:ai-disclaimer-revisions}
+		\centering
+		\begin{tabular}{|c|c|c|}
+			\hline
+			\textbf{Revision} & \textbf{Date} & \textbf{Context} \\
+			\hline
+			\textbf{v1.0} & Thu 2026-12-03 13:19:00 CET & On state machines. \\
+			\hline
+		\end{tabular}
+	\end{table}
+	
+	\begin{itemize}
+		\item The State Transitions figures were generated by \textit{Claude Fable 5.2} with \emph{Max} effort; the prompt asked to identify implicit and explicit state machines from the statement, and draw a TiKz picture of each with a layout that minimizes the number of edges crossings. It failed to identify a state machine in the context of Translation Requests, which I had to point out.
+	\end{itemize}
+	\printbibliography
 \end{document}

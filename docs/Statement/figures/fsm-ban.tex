@@ -1,17 +1,53 @@
 % Ban and Appeal. Sized for one column.
-% Statement lines: 152-154.
+% Statement: "A Moderator can also cast a Ban" and the paragraphs after it
+% (Sessions revoked, Notification with the Reason, Appeal to a different
+% Moderator, durations: warning 24 hours, temporary 7 or 30 days, permanent).
+% Banned has two orthogonal regions: the appeal runs while the duration
+% clock keeps going. Leaving through either region ends both.
+% Open (dashed): what an Appeal decides; whether a User can appeal again.
 \begin{tikzpicture}[fsm]
-  \node[fsm start]         (start)  at (1.4, 2.2) {};
-  \node[fsm state]         (active) at (1.4, 0) {Active};
-  \node[fsm state]         (appeal) at (7.0, 0) {Under appeal};
-  \node[fsm end, fsm open] (lifted) at (4.2, -2.8) {Lifted};
+  \node[fsm start] (start) at (3.4, 1.5) {};
 
-  \draw[->] (start) -- node[fsm text, right, align=left, pos=0.3]
-        {Moderator casts the Ban /\\User notified with the Reason} (active);
-  \draw[->] (active) to[bend left=10] node[fsm text, above] {User Appeals} (appeal);
-  \draw[->, fsm open] (appeal) to[bend left=10]
-        node[fsm text, below] {Appeal rejected} (active);
-  \draw[->, fsm open] (active) -- node[fsm text, below left]
-        {duration expires,\\or Ban revoked} (lifted);
-  \draw[->, fsm open] (appeal) -- node[fsm text, below right] {Appeal accepted} (lifted);
+  % Region "appeal"
+  \node[fsm start] (astart) at (0.35, -0.75) {};
+  \node[fsm state] (none)   at (1.85, -0.75) {No appeal};
+  \node[fsm state] (appeal) at (5.6, -0.75) {Under appeal};
+
+  % Region "duration"
+  \node[fsm start]  (dstart) at (0.35, -2.35) {};
+  \node[fsm choice] (kind)   at (1.25, -2.35) {};
+  \node[fsm state]  (warn)   at (0.85, -4.1) {Warning};
+  \node[fsm state]  (temp)   at (3.4, -4.1) {Temporary};
+  \node[fsm state]  (perm)   at (5.95, -4.1) {Permanent};
+
+  \node[fsm end] (lifted) at (3.4, -6.6) {Lifted};
+
+  \node[fsm composite, fit={(astart) (appeal) (warn) (perm) (-0.15, 0.25) (7.0, -4.1)}] (banned) {};
+  \node[fsm composite name] at (banned.north west) {Banned};
+  \draw[fsm region] (banned.west |- 0, -1.6) -- (banned.east |- 0, -1.6);
+  \node[fsm region name] at (banned.west |- 0, -1.6) {duration};
+  \node[fsm region name] at ([yshift=-3.2mm]banned.north west) {appeal};
+
+  \draw[->] (start) -- node[fsm text, right, align=left]
+        {Moderator casts the Ban /\\Sessions revoked, User\\notified with the Reason} (banned.north -| start);
+
+  % Appeal
+  \draw[->] (astart) -- (none);
+  \draw[->] (none) to[bend left=12] node[fsm text, above]
+        {User Appeals\\{}[a different Moderator exists]} (appeal);
+  \draw[->, fsm open] (appeal) to[bend left=12]
+        node[fsm text, below] {Appeal rejected} (none);
+
+  % Duration
+  \draw[->] (dstart) -- (kind);
+  \draw[->] (kind) -- node[fsm text, left, pos=0.45] {[warning]} (warn);
+  \draw[->] (kind) -- node[fsm text, above right, pos=0.55] {[temporary]} (temp);
+  \draw[->] (kind.east) -- ++(0.3, 0) -| node[fsm text, above, pos=0.25] {[permanent]} (perm.north);
+
+  % Leaving Banned
+  \draw[->, rounded corners=3pt] (warn.south) |-
+        node[fsm text, left, pos=0.35] {24 hours\\after the cast} (lifted.west);
+  \draw[->] (temp) -- node[fsm text, right, pos=0.5] {7 or 30 days\\after the cast} (lifted);
+  \draw[->, fsm open, rounded corners=3pt] (appeal.east) -- (banned.east |- appeal.east)
+        -- ++(0.3, 0) |- node[fsm text, below, pos=0.75] {Appeal accepted} (lifted.east);
 \end{tikzpicture}

@@ -2,12 +2,12 @@
 %
 % Preamble:  \usepackage{tikz}
 %            \input{figures/fsm-style}
-% Body:      \input{figures/fsm-report}      (inside figure or figure*)
+% Body:      \input{figures/fsm-report}      (inside a one-column figure)
 %
 % Solid  = stated in the statement.
 % Dashed = not in the statement: an open decision, drawn as a proposal.
 %          Once decided, drop `fsm open` from the node or edge (or delete it).
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta, fit, shapes.geometric, shapes.multipart}
 \tikzset{
   fsm/.style = {
     font = \scriptsize,
@@ -23,4 +23,28 @@
   fsm start/.style = {circle, fill, solid, minimum size = 2.2mm, inner sep = 0pt},
   fsm open/.style = {dashed},
   fsm text/.style = {align = center, inner sep = 2pt},
+}
+% A composite state: a box fitted around its substates, named at top left.
+%   \node[fsm composite, fit=...] (box) {};
+%   \node[fsm composite name] at (box.north west) {Booked};
+\tikzset{
+  fsm composite/.style = {draw, solid, rounded corners = 4pt, inner sep = 2.5mm},
+  fsm composite name/.style = {anchor = north west, font = \scriptsize\bfseries, inner sep = 3pt},
+}
+% Pseudostates and compartments.
+%   fsm choice:   UML choice, the guards on its outgoing edges pick one.
+%   fsm history:  UML shallow history: re-enters the substate last active.
+%     \node[fsm history] (h) at (x, y) {H};
+%   fsm compartment: a state with a second compartment that lists internal
+%                 transitions, "event [guard] / effect"; they leave the
+%                 state unchanged and run no exit or entry behaviour.
+%     \node[fsm compartment] {In review \nodepart{two} event / effect};
+%   fsm region:   the dashed line between orthogonal regions of a composite
+%                 state; fsm region name names the region, in italics.
+\tikzset{
+  fsm choice/.style = {diamond, draw, solid, minimum size = 3.2mm, inner sep = 0pt},
+  fsm history/.style = {circle, draw, solid, minimum size = 4mm, inner sep = 0pt},
+  fsm compartment/.style = {fsm state, rectangle split, rectangle split parts = 2},
+  fsm region/.style = {draw, dashed},
+  fsm region name/.style = {anchor = north west, font = \scriptsize\itshape, inner sep = 3pt},
 }
