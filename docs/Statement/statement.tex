@@ -32,7 +32,7 @@ style=numeric
 	\pagestyle{plain}
 	
 	\begin{abstract}
-		\emph{AsianWorld} is a service that allows users to find human translated, quality checked, Italian subtitles for Asian movies, while providing a framework for translators to submit their work for a quality review and distribution.
+		\emph{AsianWorld}\cite{Github_AsianWorld} is a service that allows users to find human translated, quality checked, Italian subtitles for Asian movies, while providing a framework for translators to submit their work for a quality review and distribution.
 	\end{abstract}
 	
 	
@@ -334,12 +334,25 @@ style=numeric
 	
 	\section{On Technology}
 	\subsection{Client}
-	The consumer application is an iOS app developed in Swift 6 and SwiftUI user interface, with hexagonal architecture and an iOS 17.0 SDK floor. Test suites are handled by SwiftTesting, and entities are grouped in \emph{packages}, each of which can potentially be made of multiple \emph{products}. Dependency injection via Uber/needle, that has compile time safety guarantees. Local cache handled via SwiftData (that uses SQLite under the hood). 
+	The consumer application is an iOS app developed in Swift 6 and SwiftUI user interface, with hexagonal architecture and an iOS 17.0 SDK floor. Test suites are handled by SwiftTesting, and entities are grouped in \emph{packages}, each of which can potentially be made of multiple \emph{products}. Dependency injection via Uber/needle\cite{Uber_Needle}, that has compile time safety guarantees. Local cache handled via SwiftData (that uses SQLite under the hood), and one Controller per page.
 	
 	\subsection{Edge and Services}
-	
+	\begin{itemize}
+		\item \emph{Python 3.13 + Django 5.2 LTS} for each microservice; it functions as ORM and DAO layers, credentials and roles management system.
+		\item \emph{Traefik v3.3} as \emph{API Gateway}, \emph{ALB}, identity middleware, endpoints routing.
+		\item \emph{Django Ninja 1.4} for typed REST endpoints.
+	\end{itemize}
 	 
 	\subsection{Data Management}
+	\begin{itemize}
+		\item \emph{PostgreSQL 17} with one instance, and a database for each microservice. It provides cross-database access protection, transactions, row-level security.
+		\item \emph{Redis 7 Alpine}, with \texttt{noeviction} policy and \texttt{append-only} persistence, as a shared, in-memory cache. 	
+		\item \emph{Cassandra 5.0} as Messaging and Notifications bus.
+		\item \emph{Apache Kafka 3.9 in KRaft mode} as the events bus, with one consumer group per microservice.
+		\item \emph{Elastic} to provide Forum microservice with free text search in Forum Threads and Comments, with typo tollerance, sorting by relevance.
+		\item \emph{Docker Compose} to create this application as a multi container app, allowing to run the whole system on a single machine. 
+		\item \emph{Github Actions} as CI jobs, serving as linter against bad practices and antipatterns of the architecture of choice.
+	\end{itemize}
 	\section{AI Assistance Disclosure}
 	\begin{table}[ht]
 		\renewcommand{\arraystretch}{1.2}
