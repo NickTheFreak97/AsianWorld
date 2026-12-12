@@ -1,0 +1,154 @@
+% Example Software Test Report for LabLend, a fictional system.
+% It shows the form of a filled STR; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-STR-003}
+\docversion{1.0}
+\docdate{2027-01-08}
+\doctitle{Software Test Report}
+\docshort{STR}
+\didnumber{DI-IPSC-81440}
+\systemname{LabLend}
+\csciname{LabLend Server (LL), build v0.3.0}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{1.0}{2027-01-08}{Qualification of v0.3.0 (end of C1)}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This report gives the results of qualification testing of the CSCI \emph{LabLend Server} (LL), build v0.3.0 (tag \texttt{v0.3.0}, commit \texttt{4f2c9e1}), at the end of iteration C1.
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001); LL is its only CSCI.
+\subsection{Document overview}
+Section 3 assesses the build, section 4 gives the results per test, section 5 the log of the runs.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-STP-001, \emph{LabLend Software Test Plan}, version 1.0.
+  \item LL-STD-001, \emph{LabLend Software Test Description}, version 0.2.
+  \item LL-SVD-003, \emph{LabLend Software Version Description}, v0.3.0.
+\end{itemize}
+
+% =====================================================================
+\section{Overview of test results}
+\subsection{Overall assessment of the software tested}
+Of the five test cases run, four passed and one failed. The loan lifecycle, the allowance and the protection against double booking work as specified, including under concurrency. One deficiency remains:
+\begin{itemize}[nosep]
+  \item Problem report \#57: loans become Overdue one hour late in winter and two hours late in summer, because the job computes midnight in UTC instead of the configured zone. \emph{Impact}: SRS-LOAN-06 is not met; reminders for overdue loans (SRS-NOT-02) are late by the same amount. \emph{Design impact}: confined to LL-JOB. \emph{Recommended solution}: compute the threshold from the configured \texttt{ZoneId}, which SRS-ADP-01 already provides.
+\end{itemize}
+
+\subsection{Impact of test environment}
+Tests ran on the CI runner, not on lab-vm. The database is the same version as on lab-vm. Login and email use stand-ins (Keycloak, Mailpit), so actual delivery of email through the relay was not exercised.
+
+\subsection{Recommended improvements}
+Add one boundary case to the minute for every time-driven transition: only TC-TIME-02 tested a boundary that precisely, and only it found \#57.
+
+% =====================================================================
+\section{Detailed test results}
+\subsection{QT-LOAN: Loan lifecycle}
+\subsubsection{Summary of test results}
+\begin{xltabular}{\linewidth}{@{}l X l l@{}}
+  \caption{Results of QT-LOAN.}\\
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{TC-LOAN-01} & Request within the allowance & \pass & \\
+  \idref{TC-LOAN-02} & Request beyond the allowance & \pass & \\
+  \idref{TC-LOAN-03} & Simultaneous requests for one item & \pass & Deviation, 4.1.3.1 \\
+\end{xltabular}
+
+\subsubsection{Problems encountered}
+None.
+
+\subsubsection{Deviations from test cases/procedures}
+\paragraph{TC-LOAN-03}
+\begin{enumerate}[label=(\alph*), nosep]
+  \item Step 4 was repeated 5 times instead of 20, in both the dry run and the independent run.
+  \item Each repetition takes about 40 seconds on the CI runner, and CI stops jobs after 5 minutes.
+  \item The outcome was identical in all 5 repetitions and the protection lies in the database index (SDD DD-03), so the result stands; the full 20 repetitions will run on lab-vm in C3.
+\end{enumerate}
+
+\subsection{QT-TIME: Time-driven transitions}
+\subsubsection{Summary of test results}
+\begin{xltabular}{\linewidth}{@{}l X l l@{}}
+  \caption{Results of QT-TIME.}\\
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{TC-TIME-01} & An uncollected approval expires & \pass & \\
+  \idref{TC-TIME-02} & Overdue on the day daylight saving starts & \fail & 4.2.2.1 \\
+\end{xltabular}
+
+\subsubsection{Problems encountered}
+\paragraph{TC-TIME-02}
+\begin{enumerate}[label=(\alph*), nosep]
+  \item At 2027-03-28 00:05 local time the loan L-2 was still Active; it became Overdue only on a run at 01:00 local.
+  \item Step 2.
+  \item Problem report \#57; job log attached to CI run 412.
+  \item Repeated twice with the same result; a third run at 2027-01-15 00:05 local (a winter day without daylight saving change) also failed, showing the defect is not tied to daylight saving.
+  \item Testing of QT-TIME resumes from step 1 once \#57 is fixed.
+\end{enumerate}
+
+\subsubsection{Deviations from test cases/procedures}
+None.
+
+% =====================================================================
+\section{Test log}
+\begin{xltabular}{\linewidth}{@{}l l X l@{}}
+  \caption{Test log of 2027-01-08.}\\
+  \toprule
+  Time & Site & Activity and configuration & By \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Time & Site & Activity and configuration & By \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  09:12 & CI run 409 & Dry run, QT-LOAN and QT-TIME, commit 4f2c9e1 & A.~Student \\
+  09:31 & CI run 410 & Dry run repeated after runner timeout & A.~Student \\
+  14:05 & CI run 411 & Independent run, QT-LOAN & B.~Tester \\
+  14:20 & CI run 412 & Independent run, QT-TIME; TC-TIME-02 fails & B.~Tester \\
+  14:48 & CI run 413 & TC-TIME-02 repeated, winter date added & B.~Tester \\
+\end{xltabular}
+Configuration of every run: Ubuntu 24.04 runner, 2 vCPU; Java 21.0.5; PostgreSQL 16.4, Keycloak 25.0, Mailpit 1.20 containers.
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[CI run] A numbered execution of the continuous integration pipeline.
+  \item[\#57] Problem report 57 in the issue tracker.
+\end{description}
+
+\end{document}

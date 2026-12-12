@@ -1,0 +1,464 @@
+% Example Software Design Description for LabLend, a fictional system.
+% It shows the form of a filled SDD; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-SDD-001}
+\docversion{0.3}
+\docdate{2027-01-08}
+\doctitle{Software Design Description}
+\docshort{SDD}
+\didnumber{DI-IPSC-81435}
+\systemname{LabLend}
+\csciname{LabLend Server (LL)}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{0.1}{2026-12-18}{Decisions DD-01 to DD-03, components (Elaboration, E1)}{A.~Student}
+  \change{0.2}{2026-12-23}{Lifecycle Architecture: deployment, UC-02 realisation, IF-WEB}{A.~Student}
+  \change{0.3}{2027-01-08}{DD-04 to DD-06; detailed design of LL-LOAN and LL-JOB}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This document describes the design of the CSCI \emph{LabLend Server}, identifier LL, version 0.3.
+
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001). Its only CSCI, LL, is specified in LL-SRS-001.
+
+\subsection{Document overview}
+Section 3 records the decisions that shape the whole CSCI, section 4 its architecture and interfaces, section 5 the design of each software unit, and section 6 where each requirement is implemented. The Interface Design Description and the Database Design Description are merged into this document, as recorded in the SDP (LL-SDP-001, section 3).
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-SRS-001, \emph{LabLend Software Requirements Specification}, version 0.3, 2027-01-08.
+  \item LL-SDP-001, \emph{LabLend Software Development Plan}, version 1.1, 2026-12-23.
+  \item M.~Nygard, \emph{Documenting Architecture Decisions}, 2011.
+  \item IETF RFC 9457, \emph{Problem Details for HTTP APIs}, 2023.
+\end{itemize}
+
+% =====================================================================
+\section{CSCI-wide design decisions}
+LL is a server-rendered web application: every page is HTML produced on the server, and forms post back to it. Invalid input is answered with the same form, the fields in error marked and a message per field. The decisions below follow the format of Architecture Decision Records. SRS-LOAN-08 and SRS-SEC-03 are critical requirements (SRS 3.18); DD-03 and DD-06 address them.
+
+\begin{decision}{DD-01}{One deployable application, split into modules}
+  \field{Status}{Accepted, 2026-12-11}
+  \field{Context}{One developer, one virtual machine (SRS-HW-01), at most 50 users. The IT office maintains Spring Boot services (SRS-CON-01).}
+  \field{Decision}{We will build a single Spring Boot application whose packages are modules with explicit interfaces (section 4.1), checked by an architecture test.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item Microservices: separate deployment per module; rejected, the load and team size give it no benefit and the operations cost falls on the IT office.
+    \item Serverless functions: rejected, the department has no cloud account.
+  \end{cellitems}}
+  \field{Consequences}{Simple to deploy and test. Module boundaries hold only as long as the architecture test runs in CI.}
+  \field{Requirements}{SRS-HW-01, SRS-CON-01}
+\end{decision}
+
+\begin{decision}{DD-02}{The loan lifecycle is a transition table}
+  \field{Status}{Accepted, 2026-12-14}
+  \field{Context}{The Loan state machine (SRS figure 3) has 8 states and 11 transitions; every state change must be valid and logged (SRS-SEC-04).}
+  \field{Decision}{We will encode the allowed transitions in one table inside \texttt{LoanStatus}, and change state only through \texttt{Loan.transition(event)}, which rejects any transition not in the table and returns the log entry.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item State pattern, one class per state: rejected, eight small classes add indirection for no behaviour.
+    \item Checks scattered in services: rejected, an invalid transition would be found only by review.
+  \end{cellitems}}
+  \field{Consequences}{The table can be tested exhaustively against the SRS figure. Adding a state means changing one enumeration.}
+  \field{Requirements}{SRS-LOAN-01 to 07, SRS-SEC-04}
+\end{decision}
+
+\begin{decision}{DD-03}{No double booking, enforced by the database}
+  \field{Status}{Accepted, 2026-12-16}
+  \field{Context}{Two Students may request the same item in the same second (SRS-LOAN-08). A check in the application alone leaves a window between read and write.}
+  \field{Decision}{We will add a partial unique index on \texttt{loan(item\_id)} for the states Requested, Approved, Active and Overdue, and translate its violation into extension 4b of UC-02.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item Application check only: rejected, it races.
+    \item \texttt{SELECT \ldots{} FOR UPDATE} on the item row: correct, but every request then locks the item even to read it.
+  \end{cellitems}}
+  \field{Consequences}{Correct under any concurrency without locks. Ties the design to PostgreSQL, which SRS-SW-01 already requires.}
+  \field{Requirements}{SRS-LOAN-08}
+\end{decision}
+
+\begin{decision}{DD-04}{Time-driven transitions run in one scheduled job}
+  \field{Status}{Accepted, 2026-12-30}
+  \field{Context}{Expiry (48 h), overdue (00:00 after due) and reminders depend on time, not on a user action.}
+  \field{Decision}{We will run one job every 15 minutes that applies every transition whose time has come. It is idempotent: running it twice changes nothing more.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item One timer per loan: rejected, timers are lost on restart unless persisted, which reinvents the job.
+    \item Database cron (pg\_cron): rejected, it moves logic into SQL that the tests cannot reach.
+  \end{cellitems}}
+  \field{Consequences}{A transition may happen up to 15 minutes late, within the tolerance of SRS-LOAN-04 and 06. The clock is injected, so tests can set the time.}
+  \field{Requirements}{SRS-LOAN-04, SRS-LOAN-06, SRS-NOT-02}
+\end{decision}
+
+\begin{decision}{DD-05}{Emails go through an outbox table}
+  \field{Status}{Accepted, 2026-12-30}
+  \field{Context}{A loan change and its email must both happen or neither; the relay accepts 100 messages per hour (SRS-IF-02).}
+  \field{Decision}{We will write each email to an \texttt{outbox} table in the same transaction as the change, and send it from a separate sender that respects the rate limit and retries.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item Send inside the transaction: rejected, a rollback after sending leaves an email about a change that never happened.
+    \item A message broker: rejected, one more server for the IT office to run.
+  \end{cellitems}}
+  \field{Consequences}{Emails may arrive a few minutes late. The outbox doubles as a record of what was sent.}
+  \field{Requirements}{SRS-NOT-01, SRS-NOT-02, SRS-IF-02}
+\end{decision}
+
+\begin{decision}{DD-06}{Row-level access in every repository query}
+  \field{Status}{Accepted, 2027-01-05}
+  \field{Context}{A Student sees only their own loans (SRS-SEC-03); a forgotten filter would expose others' data.}
+  \field{Decision}{We will give every repository method that returns loans a mandatory \texttt{Viewer} argument and build the filter from it in one place.}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item PostgreSQL row-level security: strong, but needs one database role per user or session variables the connection pool would leak.
+    \item Checks in the controllers: rejected, too easy to forget.
+  \end{cellitems}}
+  \field{Consequences}{A query cannot be written without deciding who is looking. Covered by QT-SEC.}
+  \field{Requirements}{SRS-SEC-02, SRS-SEC-03}
+\end{decision}
+
+% =====================================================================
+\section{CSCI architectural design}
+\subsection{CSCI components}
+\subsubsection{Software units}
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Software units of LL.}\\
+  \toprule
+  Unit & Package & Purpose \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Unit & Package & Purpose \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{LL-WEB} & \texttt{lablend.web} & Pages, forms, session and role checks \\
+  \idref{LL-CAT} & \texttt{lablend.catalogue} & Items and categories \\
+  \idref{LL-LOAN} & \texttt{lablend.loans} & Loans, their lifecycle and eligibility \\
+  \idref{LL-ACC} & \texttt{lablend.accounts} & Users, roles, suspensions, login via IF-SSO \\
+  \idref{LL-NOT} & \texttt{lablend.notify} & Outbox and email sender \\
+  \idref{LL-JOB} & \texttt{lablend.jobs} & Scheduled time-driven transitions \\
+  \idref{LL-DB} & \texttt{db/migration} & Database schema and migrations \\
+\end{xltabular}
+
+\subsubsection{Static relationships}
+Figure~\ref{fig:components} shows which unit uses which. Dependencies point one way: the web layer and the job call the domain units, never the reverse.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml component] (web) at (0, 0) {\stereotype{component}\\\textbf{LL-WEB}};
+    \node[uml component] (job) at (8.4, 0) {\stereotype{component}\\\textbf{LL-JOB}};
+    \node[uml component] (loan) at (4.2, -2.6) {\stereotype{component}\\\textbf{LL-LOAN}};
+    \node[uml component] (cat) at (0, -5.2) {\stereotype{component}\\\textbf{LL-CAT}};
+    \node[uml component] (acc) at (4.2, -5.2) {\stereotype{component}\\\textbf{LL-ACC}};
+    \node[uml component] (not) at (8.4, -5.2) {\stereotype{component}\\\textbf{LL-NOT}};
+    \node[uml interface=LoanService] (ils) at (4.2, -1.1) {};
+    \node[uml interface={}] (icat) at (0, -3.8) {};
+    \node[uml label, left] at (icat.west) {Catalogue};
+    \node[uml interface={}] (iacc) at (4.2, -3.9) {};
+    \node[uml label, right] at (iacc.east) {Eligibility};
+    \node[uml interface={}] (iout) at (8.4, -3.8) {};
+    \node[uml label, right] at (iout.east) {Outbox};
+    \draw (loan) -- (ils);
+    \draw (cat) -- (icat);
+    \draw (acc) -- (iacc);
+    \draw (not) -- (iout);
+    \draw[uml dependency] (web) -- (ils);
+    \draw[uml dependency] (job) -- (ils);
+    \draw[uml dependency] (web) -- (icat);
+    \draw[uml dependency] (loan) -- (icat);
+    \draw[uml dependency] (loan) -- (iacc);
+    \draw[uml dependency] (loan) -- (iout);
+  \end{tikzpicture}
+  \caption{Components of LL and their interfaces.}
+  \label{fig:components}
+\end{figure}
+
+\subsubsection{Purpose and allocated requirements}
+Given per unit in table~1 and, requirement by requirement, in section~\ref{sec:trace}.
+
+\subsubsection{Development status}
+All units are new. They reuse, as is: Spring Boot 3.3, Spring Security 6.3 with its OAuth2 client, Thymeleaf 3.1, Flyway 10, the PostgreSQL JDBC driver 42.7. Versions are pinned in \texttt{build.gradle.kts}.
+
+\subsubsection{Planned use of computer hardware resources}
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Budget of hardware resources (SRS-HW-01, SRS-HW-02).}\\
+  \toprule
+  Resource & Budget & Basis of the figure \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Resource & Budget & Basis of the figure \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  CPU & 60\% of 2 vCPU & Load test with 50 users, 5-minute average \\
+  Memory & 1.5 GB JVM, 1 GB PostgreSQL & JVM heap limit set to 1 GB \\
+  Disk & 2 GB data, 5 GB backups & 3 years of loans at about 3\,000 per year \\
+\end{xltabular}
+
+Figure~\ref{fig:deploy} shows where the units run.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml artifact] (proxy) at (0, 0) {\stereotype{execution environment}\\nginx 1.24};
+    \node[uml artifact] (jar) at (4.3, 0) {\stereotype{artifact}\\lablend-0.3.0.jar\\on Java 21};
+    \node[uml artifact] (pg) at (8.6, 0) {\stereotype{execution environment}\\PostgreSQL 16};
+    \begin{scope}[on background layer]
+      \node[uml node, fit={(proxy) (pg) ([yshift=6mm]jar.north)}, inner sep=3mm,
+            label={[uml label, anchor=north]north:\stereotype{device}\ \textbf{lab-vm} (Ubuntu 24.04, 2 vCPU, 4 GB)}] (vm) {};
+    \end{scope}
+    \node[uml node] (sso) at (2.0, -3.2) {\stereotype{device}\\University SSO};
+    \node[uml node] (mail) at (7.0, -3.2) {\stereotype{device}\\Mail relay};
+    \node[uml actor=Browser] (br) at (-3.5, 0) {};
+    \draw (br) -- node[uml label, above, pos=0.35] {HTTPS} (proxy);
+    \draw (proxy) -- node[uml label, above] {HTTP} (jar);
+    \draw (jar) -- node[uml label, above] {JDBC} (pg);
+    \draw (jar) -- node[uml label, left] {OIDC} (sso);
+    \draw (jar) -- node[uml label, right] {SMTP} (mail);
+  \end{tikzpicture}
+  \caption{Deployment of LL.}
+  \label{fig:deploy}
+\end{figure}
+
+\subsubsection{Program library}
+The git repository \texttt{lablend}: application code under \texttt{src/main/java/lablend/<unit>}, migrations under \texttt{src/main/resources/db/migration}, tests under \texttt{src/test}. Releases are tags \texttt{vX.Y.Z}.
+
+\subsection{Concept of execution}
+Each HTTP request runs on its own thread; the loan state change and its outbox row commit in one transaction. LL-JOB runs every 15 minutes on a single thread and takes a database advisory lock, so two instances never run it at once. The lifecycle of a Loan is the state machine of SRS figure 3, implemented as DD-02 describes.
+
+Figure~\ref{fig:seq} shows the realisation of UC-02. The \emph{alt} fragment covers extensions 2a, 2b and 4b; the database, not the service, detects 4b (DD-03).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{sequencediagram}
+    \newthread{b}{:Browser}
+    \newinst[0.6]{c}{:LoanController}
+    \newinst[0.6]{s}{:LoanService}
+    \newinst[0.6]{e}{:Eligibility}
+    \newinst[0.6]{r}{:LoanRepository}
+    \newinst[0.6]{o}{:Outbox}
+    \begin{call}{b}{POST /loans}{c}{303 See Other}
+      \begin{call}{c}{request(v, item, p)}{s}{loan}
+        \begin{call}{s}{check(student)}{e}{eligible}
+        \end{call}
+        \begin{call}{s}{insert(loan)}{r}{id}
+        \end{call}
+        \begin{call}{s}{enqueue(queued)}{o}{}
+        \end{call}
+      \end{call}
+    \end{call}
+    \begin{sdblock}{alt}{[not eligible, or index violated]}
+      \begin{call}{b}{POST /loans}{c}{200 + reason}
+      \end{call}
+    \end{sdblock}
+  \end{sequencediagram}
+  \caption{Realisation of UC-02 \emph{Request a loan}.}
+  \label{fig:seq}
+\end{figure}
+
+\subsection{Interface design}
+\subsubsection{Interface identification and diagrams}
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Interfaces of LL.}\\
+  \toprule
+  Interface & Entities & Status \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Interface & Entities & Status \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{IF-WEB} & Browser -- LL-WEB & Developed here \\
+  \idref{IF-SSO} & LL-ACC -- University SSO & Fixed (provider) \\
+  \idref{IF-MAIL} & LL-NOT -- Mail relay & Fixed (relay) \\
+  \idref{IF-DB} & All units -- PostgreSQL (internal) & Developed here \\
+\end{xltabular}
+The deployment diagram (figure~\ref{fig:deploy}) also serves as interface diagram.
+
+\subsubsection{IF-WEB: Browser}
+\paragraph{Priority} Highest: it is the only way users reach LL.
+\paragraph{Type of interface} Request--response over HTTPS; HTML pages and form posts, each post answered by a redirect (post/redirect/get).
+\paragraph{Data elements}
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Data elements of IF-WEB.}\\
+  \toprule
+  Element & Type and format & Range and constraints \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Element & Type and format & Range and constraints \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{itemCode} & String, \texttt{[A-Z]\{2\}-[0-9]\{3\}} & Existing, not retired item \\
+  \texttt{start} & ISO 8601 date & Lab day, today + 1 to today + 7 \\
+  \texttt{days} & Integer & 1 to 14 \\
+  \texttt{reason} & UTF-8 string & 10 to 500 characters \\
+  \texttt{Idempotency-Key} & Header, UUID & Required on POST /loans \\
+\end{xltabular}
+\paragraph{Data element assemblies}
+\begin{xltabular}{\linewidth}{@{}l l X l@{}}
+  \caption{Endpoints of IF-WEB.}\\
+  \toprule
+  Method & Path & Effect & Roles \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Method & Path & Effect & Roles \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  GET & \texttt{/catalogue} & List items (UC-01) & all \\
+  POST & \texttt{/loans} & Request a loan (UC-02) & Student \\
+  POST & \texttt{/loans/\{id\}/cancel} & Cancel (UC-06) & Student \\
+  GET & \texttt{/me/loans} & Own loans & Student \\
+  POST & \texttt{/loans/\{id\}/approve} & Approve (UC-03) & Technician \\
+  POST & \texttt{/loans/\{id\}/reject} & Reject (UC-03) & Technician \\
+  POST & \texttt{/loans/\{id\}/handover} & Hand over (UC-04) & Technician \\
+  POST & \texttt{/loans/\{id\}/return} & Record return (UC-05) & Technician \\
+\end{xltabular}
+\paragraph{Communication methods} HTTPS with TLS 1.3, terminated by nginx. The session cookie is \texttt{Secure}, \texttt{HttpOnly} and \texttt{SameSite=Lax}; every form carries a CSRF token.
+\paragraph{Protocols} HTTP/1.1 and HTTP/2. A repeated POST /loans with the same \texttt{Idempotency-Key} returns the first response instead of a second loan.
+\paragraph{Other characteristics} None.
+
+\subsubsection{IF-MAIL: Mail relay}
+\paragraph{Priority} Low (DD-05).
+\paragraph{Type of interface} One-way message transfer.
+\paragraph{Data elements} Recipient, subject, plain-text body in UTF-8.
+\paragraph{Data element assemblies} One message per outbox row.
+\paragraph{Communication methods} SMTP submission, port 587, STARTTLS, at most 100 messages per hour.
+\paragraph{Protocols} RFC 6409.
+\paragraph{Other characteristics} None.
+
+% =====================================================================
+\section{CSCI detailed design}
+\subsection{LL-LOAN: Loans}
+\subsubsection{Design decisions}
+State changes follow DD-02. Eligibility is asked of LL-ACC through the \texttt{Eligibility} interface, so suspensions stay in one unit.
+\subsubsection{Constraints, limitations and unusual features}
+A loan never changes item. The period is stored as start and due dates in the configured time zone (SRS-ADP-01).
+\subsubsection{Programming language}
+Java 21, as the rest of the CSCI.
+\subsubsection{Procedural commands}
+Migrations \texttt{V2\_\_loans.sql} (table \texttt{loan}) and \texttt{V3\_\_loan\_active\_index.sql} (DD-03).
+\subsubsection{Data}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml class] (svc) at (0, 0) {\umlclass{LoanService}{- clock : Clock}{+ request(v : Viewer, item : ItemCode, p : Period) : Loan\\+ approve(v : Viewer, id : LoanId) : Loan\\+ reject(v : Viewer, id : LoanId, reason : String) : Loan}};
+    \node[uml class] (loan) at (0, -3.6) {\umlclass{Loan}{- id : LoanId\\- status : LoanStatus\\- period : Period\\- version : long}{+ transition(e : LoanEvent, at : Instant) : LogEntry}};
+    \node[uml class] (repo) at (7.4, 0) {\umlclass{\stereotype{interface}\\LoanRepository}{}{+ insert(l : Loan) : LoanId\\+ find(v : Viewer, id : LoanId) : Loan\\+ update(l : Loan)}};
+    \node[uml class] (jdbc) at (7.4, -3.6) {\umlclass{JdbcLoanRepository}{}{}};
+    \draw[uml dependency] (svc) -- (repo);
+    \draw[uml dependency] (svc) -- (loan);
+    \draw[uml realization] (jdbc) -- (repo);
+  \end{tikzpicture}
+  \caption{Design classes of LL-LOAN.}
+\end{figure}
+
+The table \texttt{loan} has the columns \texttt{id} (UUID, key), \texttt{item\_id}, \texttt{borrower\_id}, \texttt{status}, \texttt{start\_day}, \texttt{due\_day}, \texttt{approved\_at}, \texttt{version}, and the partial unique index of DD-03. \texttt{version} gives optimistic locking: an update that finds a different version fails, which implements extension 3a of UC-03.
+\subsubsection{Logic}
+\texttt{request} checks eligibility, validates the period against the adaptation data, inserts the loan and enqueues the notification in one transaction. A unique-index violation becomes the result \emph{item taken} (UC-02, 4b).
+
+\subsection{LL-JOB: Scheduled transitions}
+\subsubsection{Design decisions}
+DD-04.
+\subsubsection{Constraints, limitations and unusual features}
+Runs at most once at a time (advisory lock).
+\subsubsection{Programming language}
+Java 21.
+\subsubsection{Procedural commands}
+None.
+\subsubsection{Data}
+Reads \texttt{loan}; writes \texttt{loan}, \texttt{outbox} and \texttt{suspension}.
+\subsubsection{Logic}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml initial] (i) at (0, 0) {};
+    \node[uml decision] (lock) at (0, -1.0) {};
+    \node[uml action] (now) at (0, -2.2) {Read now from the clock\\(local zone, SRS-ADP-01)};
+    \node[uml bar] (fork) at (0, -3.3) {};
+    \node[uml action] (exp) at (-4.0, -4.4) {Expire Approved\\older than 48 h};
+    \node[uml action] (ovd) at (0, -4.4) {Mark Active loans\\past due as Overdue};
+    \node[uml action] (rem) at (4.0, -4.4) {Enqueue reminders\\not yet sent today};
+    \node[uml bar] (join) at (0, -5.5) {};
+    \node[uml action] (unl) at (0, -6.5) {Release the lock};
+    \node[uml final] (f) at (0, -7.5) {};
+    \node[uml flow final] (skip) at (3.0, -1.0) {};
+    \draw[->] (i) -- (lock);
+    \draw[->] (lock) -- node[uml guard, right] {[lock taken]} (now);
+    \draw[->] (lock) -- node[uml guard, above] {[busy]} (skip);
+    \draw[->] (now) -- (fork);
+    \draw[->] (fork.west) -| (exp);
+    \draw[->] (fork) -- (ovd);
+    \draw[->] (fork.east) -| (rem);
+    \draw[->] (exp) |- (join.west);
+    \draw[->] (ovd) -- (join);
+    \draw[->] (rem) |- (join.east);
+    \draw[->] (join) -- (unl);
+    \draw[->] (unl) -- (f);
+  \end{tikzpicture}
+  \caption{One run of LL-JOB.}
+\end{figure}
+Each branch selects only rows whose transition is due and not yet applied, so a second run in the same minute does nothing (DD-04).
+
+\subsection{LL-WEB, LL-CAT, LL-ACC, LL-NOT, LL-DB}
+These units are straightforward and follow the decisions of section 3: controllers and templates (LL-WEB), table-backed services (LL-CAT, LL-ACC), the outbox sender with its rate limiter (LL-NOT), and the migrations \texttt{V1} to \texttt{V4} (LL-DB). Their detailed design will be completed in Construction iteration C2.
+
+% =====================================================================
+\section{Requirements traceability}
+\label{sec:trace}
+\begin{xltabular}{\linewidth}{@{}l X@{}}
+  \caption{Allocation of requirements to software units.}\\
+  \toprule
+  Requirement & Software units \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Software units \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-MODE-01} & LL-WEB \\
+  \idref{SRS-CAT-01} to \idref{03} & LL-CAT, LL-WEB \\
+  \idref{SRS-LOAN-01} to \idref{03}, \idref{05}, \idref{07} & LL-LOAN, LL-WEB \\
+  \idref{SRS-LOAN-04}, \idref{06} & LL-JOB, LL-LOAN \\
+  \idref{SRS-LOAN-08} & LL-LOAN, LL-DB \\
+  \idref{SRS-NOT-01}, \idref{02} & LL-NOT, LL-JOB \\
+  \idref{SRS-NOT-03}, \idref{04} & LL-ACC \\
+  \idref{SRS-IF-01} & LL-ACC \\
+  \idref{SRS-IF-02} & LL-NOT \\
+  \idref{SRS-SEC-01}, \idref{02} & LL-WEB \\
+  \idref{SRS-SEC-03}, \idref{04} & LL-LOAN, LL-DB \\
+  \idref{SRS-DATA-01} & LL-JOB, LL-DB \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[ADR] Architecture Decision Record.
+  \item[CSRF] Cross-site request forgery.
+  \item[Outbox] A table of messages written in the same transaction as the change they report, and sent afterwards.
+\end{description}
+
+\end{document}

@@ -1,0 +1,87 @@
+% Software Version Description -- DI-IPSC-81442 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+% One SVD per released build (git tag).
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-SVD-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Version Description}
+\docshort{SVD}
+\didnumber{DI-IPSC-81442}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID), version}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial issue}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and software: identification numbers, titles, abbreviations, version and release numbers. Also the intended recipients, where this affects what is released (for example source code not released to everyone).}
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+\subsection{Document overview}
+\guidance{Purpose and contents of this document, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Version description}
+\subsection{Inventory of materials released}
+\guidance{All physical media and documentation in the release, by identifier, title, date, version and release; security and privacy considerations; handling safeguards; duplication and licence restrictions.}
+\convention{For a repository release: the tag, the archive or container image with its checksum, and the documents published with it.}
+
+\subsection{Inventory of software contents}
+\guidance{All computer files in the release, by identifier, title, date, version and release; security and privacy considerations.}
+
+\subsection{Changes installed}
+\guidance{Every change since the previous version, grouped by change class if classes are used; for each, the problem reports, change proposals and change notices, and its effect on operation and interfaces. Does not apply to the first version.}
+\convention{Group the changes as Keep a Changelog 1.1.0 does: Added, Changed, Deprecated, Removed, Fixed, Security. Each entry cites its issue.}
+
+\paragraph*{Added}
+\begin{itemize}[nosep]
+  \item \todo{change} (\todo{\#issue})
+\end{itemize}
+\paragraph*{Changed}
+\begin{itemize}[nosep]
+  \item \todo{change} (\todo{\#issue})
+\end{itemize}
+\paragraph*{Fixed}
+\begin{itemize}[nosep]
+  \item \todo{change} (\todo{\#issue})
+\end{itemize}
+
+\subsection{Adaptation data}
+\guidance{All site-specific data in the release, or a reference to it; for later versions, the changes to it.}
+\convention{Configuration keys with their default values and meaning.}
+
+\subsection{Related documents}
+\guidance{Documents that apply to this version but are not part of the release, by identifier, title, date, version and release.}
+
+\subsection{Installation instructions}
+\guidance{Provide or reference, as applicable: (a) the installation instructions; (b) other changes to install first, including site adaptation data not in the release; (c) security, privacy and safety precautions; (d) how to verify that the installation is correct; (e) a point of contact for installation problems.}
+
+\subsection{Possible problems and known errors}
+\guidance{Problems and errors known at release time, the steps being taken to resolve them, and instructions to recognise, avoid, correct or otherwise handle each, written for the intended recipient.}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

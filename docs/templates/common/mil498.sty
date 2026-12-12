@@ -1,0 +1,265 @@
+% mil498.sty -- shared layout for MIL-STD-498 documents.
+%
+% Usage (first lines of every document):
+%   \documentclass[11pt,a4paper]{article}
+%   \makeatletter\def\input@path{{common/}{../common/}}\makeatother
+%   \usepackage[guidance]{mil498}   % drop [guidance] to hide the DID notes
+%
+% What it implements from the DID general instructions (Block 10.1):
+%   10.1.3 title page with identification and signature blocks -> \makedidtitle
+%   10.1.4 table of contents, figures, tables                 -> \makedidcontents
+%   10.1.5 every page shows document number, version, date     -> header/footer
+%   10.1.6 tailored-out paragraphs keep number and title       -> \tailoredout
+% Everything else (requirement IDs, use case and decision records, test
+% procedures, verdicts) is a project convention, not a DID rule.
+\NeedsTeXFormat{LaTeX2e}
+% Version 2026/11/28. No \ProvidesPackage: the file is found through
+% \input@path as common/ or ../common/, and LaTeX would warn that the
+% requested name differs from the declared one.
+
+\newif\ifdid@guidance
+\DeclareOption{guidance}{\did@guidancetrue}
+\ProcessOptions\relax
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage[a4paper, margin=25mm, headheight=14pt]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{array, booktabs, xltabular, multirow}
+\RequirePackage{enumitem}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{mil498uml}
+\RequirePackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- metadata
+% One setter per field, so a document states only what applies to it.
+\newcommand\did@field[1]{%
+  \expandafter\newcommand\csname #1\endcsname[1]{%
+    \expandafter\def\csname did@#1\endcsname{##1}}%
+  \expandafter\def\csname did@#1\endcsname{}}
+\did@field{docnumber}      % e.g. LL-SRS-001
+\did@field{docversion}     % e.g. 1.2
+\did@field{docdate}        % e.g. 2026-12-14
+\did@field{doctitle}       % e.g. Software Requirements Specification
+\did@field{docshort}       % e.g. SRS
+\did@field{didnumber}      % e.g. DI-IPSC-81433
+\did@field{systemname}     % e.g. LabLend
+\did@field{csciname}       % e.g. LabLend Server (LL)
+\did@field{contract}       % e.g. course and academic year
+\did@field{preparedfor}    % acquirer
+\did@field{preparedby}     % developer
+\did@field{releaseauthority}
+\did@field{approvalauthority}
+\did@field{distribution}
+
+\newcommand\did@row[2]{%
+  \expandafter\ifx\csname did@#2\endcsname\@empty\else
+    #1 & \csname did@#2\endcsname \\
+  \fi}
+
+% 10.1.3 title page.
+\newcommand\makedidtitle{%
+  \begin{titlepage}
+    \pdfbookmark[1]{Title page}{titlepage}
+    \centering
+    {\large\did@systemname\par}
+    \vspace{18mm}
+    {\Huge\bfseries\did@doctitle\par}
+    \vspace{4mm}
+    {\Large(\did@docshort)\par}
+    \vspace{14mm}
+    \begin{tabular}{@{}>{\bfseries}l l@{}}
+      \did@row{Document number}{docnumber}
+      \did@row{Version}{docversion}
+      \did@row{Date}{docdate}
+      \did@row{Data item}{didnumber}
+      \did@row{System}{systemname}
+      \did@row{CSCI}{csciname}
+      \did@row{Contract}{contract}
+      \did@row{Prepared for}{preparedfor}
+      \did@row{Prepared by}{preparedby}
+    \end{tabular}
+    \vfill
+    \begin{tabular}{@{}p{0.42\linewidth}@{\hspace{0.1\linewidth}}p{0.42\linewidth}@{}}
+      \rule{\linewidth}{0.4pt} & \rule{\linewidth}{0.4pt} \\
+      \small Release: \did@releaseauthority & \small Approval: \did@approvalauthority \\
+      \small Date: & \small Date: \\
+    \end{tabular}
+    \vspace{10mm}
+    \ifx\did@distribution\@empty\else
+      {\small\did@distribution\par}
+    \fi
+  \end{titlepage}}
+
+% 10.1.4 contents, figures, tables. Lists are printed only when used.
+\newcommand\makedidcontents{%
+  \tableofcontents
+  \listoffigures
+  \listoftables
+  \clearpage}
+
+% 10.1.5 page labelling.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\did@docnumber\ifx\did@docversion\@empty\else\ version \did@docversion\fi}
+\fancyhead[R]{\small\did@docdate}
+\fancyfoot[L]{\small\did@systemname\ \did@docshort}
+\fancyfoot[R]{\small Page \thepage\ of \pageref*{LastPage}}
+\renewcommand\headrulewidth{0.4pt}
+\fancypagestyle{plain}{}
+
+% ------------------------------------------------------------- numbering
+% DIDs number down to four levels (e.g. STD 4.x.y.1, SDD 4.3.x.1).
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+% Ragged right: some DID titles are long and cannot be justified.
+\titleformat{\section}{\Large\bfseries\raggedright}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\raggedright}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\raggedright}{\thesubsubsection}{0.8em}{}
+\titleformat{\paragraph}{\normalsize\bfseries\raggedright}{\theparagraph}{0.8em}{}
+\titlespacing*{\paragraph}{0pt}{2ex plus 0.5ex}{0.8ex}
+\setlength\parindent{0pt}
+\setlength\parskip{0.6ex plus 0.2ex}
+
+% Appendixes are lettered (Block 10.2, "A. Appendixes").
+\let\did@appendix\appendix
+\renewcommand\appendix{\did@appendix\clearpage}
+
+% ------------------------------------------------------------ DID helpers
+% 10.1.6: the sentence is fixed by the DID. The optional argument names
+% where the tailoring decision is recorded (usually the SDP).
+\newcommand\tailoredout[1][]{%
+  \textit{This paragraph has been tailored out.}%
+  \if\relax\detokenize{#1}\relax\else\ #1\fi\par}
+% SDP sections 4 and 5: an activity the project does not perform is
+% answered with the words "Not applicable." (DI-IPSC-81427, 10.2.4/10.2.5).
+\newcommand\notapplicable[1][]{%
+  \textit{Not applicable.}%
+  \if\relax\detokenize{#1}\relax\else\ #1\fi\par}
+
+% Notes for the writer; hidden unless the [guidance] option is given.
+%   \guidance{...}    what the DID asks for in this paragraph
+%   \convention{...}  a project choice layered on top (diagrams, IDs, sources)
+\definecolor{didguide}{gray}{0.93}
+\definecolor{didguiderule}{gray}{0.55}
+\definecolor{didconv}{rgb}{0.91,0.94,0.99}
+\definecolor{didconvrule}{rgb}{0.45,0.55,0.75}
+\newcommand\did@note[4]{%
+  \ifdid@guidance
+    \par\smallskip\noindent
+    {\setlength\fboxsep{4pt}\setlength\fboxrule{0.4pt}%
+     \fcolorbox{#2}{#3}{%
+       \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+         \small\sffamily\raggedright\textbf{#1}\ #4}}}%
+    \par\smallskip
+  \fi}
+\newcommand\guidance[1]{\did@note{DID.}{didguiderule}{didguide}{#1}}
+\newcommand\convention[1]{\did@note{Convention.}{didconvrule}{didconv}{#1}}
+
+% Placeholder for text still to write; prints in the template only.
+\newcommand\todo[1]{\textcolor{red!70!black}{[\,#1\,]}}
+
+% ------------------------------------------------- project-unique IDs
+% \req{SRS-LOAN-02}{The CSCI shall ...} inside a requirements list.
+% \reqref{SRS-LOAN-02} links back to it.
+\newlist{requirements}{description}{1}
+\setlist[requirements]{style=nextline, leftmargin=2em, font=\normalfont\ttfamily\bfseries, itemsep=0.6ex}
+\newcommand\req[2]{\item[\hypertarget{req:#1}{#1}] #2}
+\newcommand\reqref[1]{\hyperlink{req:#1}{\texttt{#1}}}
+\newcommand\idref[1]{\texttt{#1}}
+
+% Captions of long tables span the text width (longtable's default is 4in).
+\setlength\LTcapwidth{\linewidth}
+
+% --------------------------------------------------------- field tables
+% A two-column record used by use cases, design decisions and risks.
+\newcolumntype{F}{>{\bfseries\raggedright\arraybackslash}p{0.23\linewidth}}
+% longtable numbers every table it typesets, captioned or not. The record
+% tables below carry no caption, so they give the number back first; code
+% after \endxltabular would not run, because tabularx collects the body.
+\newenvironment{fieldtable}[1]{%
+  \par\smallskip\noindent
+  \addtocounter{table}{-1}%
+  \xltabular{\linewidth}{@{}F X@{}}
+    \toprule
+    \multicolumn{2}{@{}l@{}}{\large\bfseries #1} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{2}{@{}l@{}}{\bfseries #1 \normalfont\itshape (continued)} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endlastfoot}{%
+  \endxltabular\par\smallskip}
+\newcommand\field[2]{#1 & #2 \\[0.4ex]}
+
+% Lists that sit inside a table cell. The top-aligned minipage keeps the
+% first item on the same baseline as the field name.
+% Steps are an itemize with its own counter: enumerate would make hyperref
+% put an anchor above the first item and push it half a line down.
+\newcounter{did@cellstep}
+\newlist{did@cellsteps}{itemize}{1}
+\setlist[did@cellsteps]{label=\stepcounter{did@cellstep}\arabic{did@cellstep}.,
+  before=\setcounter{did@cellstep}{0}, nosep, align=left, leftmargin=1.5em,
+  labelwidth=1.2em, labelsep=0.3em}
+\newlist{did@cellitems}{itemize}{1}
+\setlist[did@cellitems]{label=\textbullet, nosep, leftmargin=1.2em}
+\newlist{did@cellext}{itemize}{1}
+\setlist[did@cellext]{label={}, nosep, align=left, leftmargin=3.2em, labelwidth=2.8em, labelsep=0.4em}
+% The closing \strut gives the last line its full depth, so the next row
+% keeps normal spacing.
+% \unskip drops the space before the strut, which would otherwise wrap a
+% full last line onto an empty one.
+\newenvironment{cellsteps}{\begin{minipage}[t]{\linewidth}\begin{did@cellsteps}}{\unskip\strut\end{did@cellsteps}\end{minipage}}
+\newenvironment{cellitems}{\begin{minipage}[t]{\linewidth}\begin{did@cellitems}}{\unskip\strut\end{did@cellitems}\end{minipage}}
+% Extensions take their label from the item: \item[3a.]
+\newenvironment{cellext}{\begin{minipage}[t]{\linewidth}\begin{did@cellext}}{\unskip\strut\end{did@cellext}\end{minipage}}
+
+% Use case, Cockburn "fully dressed" format.
+\newenvironment{usecase}[2]{\fieldtable{#1\quad #2}}{\endfieldtable}
+% Architecture decision record (Nygard) with Google's "alternatives considered".
+\newenvironment{decision}[2]{\fieldtable{#1\quad #2}}{\endfieldtable}
+
+% --------------------------------------------------- test procedures
+% STD 4.x.y.6: numbered steps, each with action, expected result and the
+% requirements it addresses.
+\newcounter{teststep}
+\newenvironment{testprocedure}{%
+  \setcounter{teststep}{0}%
+  \par\noindent
+  \addtocounter{table}{-1}%
+  \xltabular{\linewidth}{@{}r >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+    \toprule
+    \# & Operator action & Expected result and evaluation criteria & Requirement \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot}{%
+  \endxltabular\par}
+\newcommand\teststep[3]{\stepcounter{teststep}\theteststep & #1 & #2 & #3 \\}
+
+% STR verdicts.
+\newcommand\pass{\textcolor{green!45!black}{\textbf{Pass}}}
+\newcommand\fail{\textcolor{red!70!black}{\textbf{Fail}}}
+\newcommand\inconclusive{\textcolor{orange!80!black}{\textbf{Inconclusive}}}
+\newcommand\notrun{\textcolor{gray}{\textbf{Not run}}}
+
+% ------------------------------------------------- record of changes
+% \begin{changerecord} \change{1.0}{2026-12-01}{Initial issue}{A. Student} \end{changerecord}
+\newenvironment{changerecord}{%
+  \section*{Record of changes}
+  \noindent
+  \addtocounter{table}{-1}%
+  \xltabular{\linewidth}{@{}l l X l@{}}
+    \toprule
+    Version & Date & Description & Author \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot}{%
+  \endxltabular\clearpage}
+\newcommand\change[4]{#1 & #2 & #3 & #4 \\}
+
+\endinput

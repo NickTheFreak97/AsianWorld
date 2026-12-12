@@ -1,0 +1,170 @@
+% Operational Concept Description -- DI-IPSC-81430 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-OCD-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Operational Concept Description}
+\docshort{OCD}
+\didnumber{DI-IPSC-81430}
+\systemname{\todo{System}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system: identification numbers, titles, abbreviations, version and release numbers.}
+
+\subsection{System overview}
+\guidance{Purpose and general nature of the system; history of development, operation and maintenance; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+
+\subsection{Document overview}
+\guidance{Purpose and contents of this document, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Current system or situation}
+\convention{In Unified Process terms, sections 3 to 5 hold the Vision: the problem today, why it must change, and the system that will change it.}
+
+\subsection{Background, objectives, and scope}
+\guidance{Background, mission or objectives, and scope of the current system or situation.}
+
+\subsection{Operational policies and constraints}
+\guidance{Operational policies and constraints that apply to the current system or situation.}
+
+\subsection{Description of current system or situation}
+\guidance{As applicable: the operational environment; major components and how they connect; external interfaces; capabilities and functions; charts of inputs, outputs, data flow and processes from the user's point of view; performance; quality attributes; safety, security, privacy and continuity provisions. Note any differences by state or mode, or say there are none.}
+
+\subsection{Users or involved personnel}
+\guidance{Types of users or people involved, their organisation, training and skills, responsibilities, activities and interactions with one another.}
+
+\subsection{Support concept}
+\guidance{How the current system is supported: support agencies, facilities, equipment, support software, repair or replacement criteria, maintenance levels and cycles, storage and distribution.}
+
+% =====================================================================
+\section{Justification for and nature of changes}
+\subsection{Justification for change}
+\guidance{New or changed needs, threats, missions, environments, interfaces or personnel that call for a change, and the deficiencies of the current system that keep it from responding.}
+
+\subsection{Description of needed changes}
+\guidance{The new or modified capabilities, processes, interfaces and other changes needed.}
+\convention{Give each change an identifier (\texttt{CH-<nn>}); the SRS traces its requirements to these.}
+
+\subsection{Priorities among the changes}
+\guidance{Classify each change as essential, desirable or optional, and rank the desirable and optional ones.}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Changes and their priority.}\\
+  \toprule
+  Change & Description & Priority \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Change & Description & Priority \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{CH-01} & \todo{description} & \todo{Essential} \\
+\end{xltabular}
+
+\subsection{Changes considered but not included}
+\guidance{Changes that were considered and left out, with the reason for each.}
+\convention{This is where the project scope is stated: what is out, and why.}
+
+\subsection{Assumptions and constraints}
+\guidance{Assumptions and constraints that apply to the changes.}
+
+% =====================================================================
+\section{Concept for a new or modified system}
+\subsection{Background, objectives, and scope}
+\guidance{Background, mission or objectives, and scope of the new or modified system.}
+
+\subsection{Operational policies and constraints}
+\guidance{Operational policies and constraints that apply to the new or modified system.}
+
+\subsection{Description of the new or modified system}
+\guidance{Same topics as 3.3, for the new system: environment, components and connections, external interfaces, capabilities, user-view charts, performance, quality attributes, safety, security, privacy and continuity; differences by state or mode.}
+\convention{A context diagram (the system as one box, its actors and external systems around it) fits here.}
+
+\subsection{Users/affected personnel}
+\guidance{Types of users of the new system and people affected by it: organisation, training, responsibilities and interactions.}
+
+\subsection{Support concept}
+\guidance{How the new system will be supported, with the same topics as 3.5.}
+
+% =====================================================================
+\section{Operational scenarios}
+\guidance{One or more scenarios showing the role of the system, its interaction with users and external interfaces, and the states and modes involved: events, actions, stimuli and information exchanged. Other media may supply all or part of it.}
+\convention{One UML activity diagram with one swim lane per actor and one for the system, covering the main business process end to end. Each scenario names the use cases it passes through, so the SRS can trace back to it.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \umllane{0}{4.2}{0}{-5.6}{\todo{Actor A}}
+    \umllane{4.2}{8.4}{0}{-5.6}{\todo{Actor B}}
+    \umllane{8.4}{12.6}{0}{-5.6}{\todo{System}}
+    \node[uml initial] (start) at (2.1, -1.1) {};
+    \node[uml action] (a1) at (2.1, -2.1) {\todo{Step}};
+    \node[uml action] (s1) at (10.5, -2.1) {\todo{System step}};
+    \node[uml decision] (d1) at (10.5, -3.3) {};
+    \node[uml action] (b1) at (6.3, -3.3) {\todo{Step}};
+    \node[uml action] (s2) at (10.5, -4.5) {\todo{System step}};
+    \node[uml final] (end) at (6.3, -4.5) {};
+    \draw[->] (start) -- (a1);
+    \draw[->] (a1) -- (s1);
+    \draw[->] (s1) -- (d1);
+    \draw[->] (d1) -- node[uml guard, above] {[\todo{guard}]} (b1);
+    \draw[->] (d1) -- node[uml guard, right] {[else]} (s2);
+    \draw[->] (b1) -- (end);
+    \draw[->] (s2) -- (end);
+  \end{tikzpicture}
+  \caption{Operational scenario \todo{name}.}
+\end{figure}
+
+% =====================================================================
+\section{Summary of impacts}
+\subsection{Operational impacts}
+\guidance{Impacts on users, acquirer, developer and support agencies during operation: interfaces, procedures, data sources, data retention, modes of operation.}
+
+\subsection{Organizational impacts}
+\guidance{Impacts on the organisation: responsibilities, positions, training, number, skills and location of personnel.}
+
+\subsection{Impacts during development}
+\guidance{Impacts during development: meetings, database development, training, parallel operation of old and new system, testing.}
+
+% =====================================================================
+\section{Analysis of the proposed system}
+\subsection{Summary of advantages}
+\guidance{Qualitative and quantitative advantages of the new system, each tied to a deficiency of section 4.1.}
+
+\subsection{Summary of disadvantages/limitations}
+\guidance{Qualitative and quantitative disadvantages and limitations: degraded capabilities, performance, resource use, operational impacts, conflicts with user assumptions.}
+
+\subsection{Alternatives and trade-offs considered}
+\guidance{Alternatives considered, the trade-offs among them, and the rationale for the decisions taken.}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

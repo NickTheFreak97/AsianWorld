@@ -1,0 +1,267 @@
+% Software Requirements Specification -- DI-IPSC-81433 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-SRS-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Requirements Specification}
+\docshort{SRS}
+\didnumber{DI-IPSC-81433}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID)}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and of the software this document applies to: identification numbers, titles, abbreviations, version and release numbers.}
+
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history of development, operation and maintenance; sponsor, acquirer, user, developer and support agencies; current and planned operating sites; other relevant documents.}
+
+\subsection{Document overview}
+\guidance{Purpose and contents of this document, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+\convention{List the OCD, the SDP and the standards you cite, such as MIL-STD-498 and Cockburn's \emph{Writing Effective Use Cases} for the use case format.}
+
+% =====================================================================
+\section{Requirements}
+\guidance{Each requirement gets a project-unique identifier, is stated so it can be tested or otherwise verified, and carries its qualification method (section~\ref{sec:qualification}) and its traceability (section~\ref{sec:traceability}). A paragraph with no requirements says so. A requirement stated once may be referenced from elsewhere.}
+\convention{Identifiers follow \texttt{SRS-<AREA>-<nn>} for requirements and \texttt{UC-<nn>} for use cases. Write each requirement as one ``The CSCI shall\ldots'' sentence.}
+
+\subsection{Required states and modes}
+\guidance{Define each state and mode the CSCI must operate in (for example idle, maintenance, degraded) and correlate requirements to them; or state that none are required.}
+\convention{These are modes of the whole CSCI, not the lifecycle of a domain object. Lifecycles of domain objects are state machines in the capability that owns them (3.2.x).}
+
+\subsection{CSCI capability requirements}
+\guidance{One subparagraph per capability.}
+\convention{Open with the use case diagram of the whole CSCI. In each 3.2.x put, in this order: the requirements of the capability, the use cases that realise them (fully dressed format), an activity diagram for use cases with many extensions, and the state machines of the objects the capability changes.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml usecase] (uc1) at (0, 0) {\todo{Use case 1}};
+    \node[uml usecase] (uc2) at (0, -1.3) {\todo{Use case 2}};
+    \node[uml usecase] (uc3) at (0, -2.6) {\todo{Included use case}};
+    \umlsystem{\todo{CSCI}}{(uc1)(uc2)(uc3)}
+    \node[uml actor=\todo{Primary actor}] (a1) at (-4.2, -1.3) {};
+    \node[uml actor=\todo{Secondary actor}] (a2) at (4.2, -1.3) {};
+    \draw (a1) -- (uc1);
+    \draw (a1) -- (uc2);
+    \draw (a2) -- (uc2);
+    \draw[uml include] (uc2) -- node[uml label, right] {\stereotype{include}} (uc3);
+  \end{tikzpicture}
+  \caption{Use case diagram of \todo{CSCI}.}
+  \label{fig:usecases}
+\end{figure}
+
+\subsubsection{\todo{Capability name}}
+\guidance{Required behaviour of the capability, with its parameters (response time, sequencing, accuracy, capacity, priorities, continuous operation, allowed deviations), its behaviour on out-of-bounds input and errors, and its continuity-of-operation provisions. Input and output topics are covered by 3.3.x.}
+
+\begin{requirements}
+  \req{SRS-AREA-01}{The CSCI shall \todo{\ldots}}
+  \req{SRS-AREA-02}{The CSCI shall \todo{\ldots}}
+\end{requirements}
+
+\begin{usecase}{UC-01}{\todo{Verb + object}}
+  \field{Scope}{\todo{CSCI, black box}}
+  \field{Level}{\todo{User goal | Summary | Subfunction}}
+  \field{Primary actor}{\todo{actor}}
+  \field{Stakeholders and interests}{\begin{cellitems}
+    \item \todo{Stakeholder: interest.}
+  \end{cellitems}}
+  \field{Preconditions}{\todo{What is true before the use case starts.}}
+  \field{Minimal guarantees}{\todo{What holds on every exit, success or failure.}}
+  \field{Success guarantees}{\todo{What holds when the goal is reached.}}
+  \field{Trigger}{\todo{Event that starts the use case.}}
+  \field{Main success scenario}{\begin{cellsteps}
+    \item \todo{Actor does \ldots}
+    \item \todo{System does \ldots}
+  \end{cellsteps}}
+  \field{Extensions}{\begin{cellext}
+    \item[2a.] \todo{Condition at step 2:}
+    \item[2a1.] \todo{System does \ldots}
+  \end{cellext}}
+  \field{Requirements}{\todo{SRS-AREA-01, SRS-AREA-02}}
+  \field{Frequency}{\todo{How often.}}
+  \field{Open issues}{\todo{Decisions still pending.}}
+\end{usecase}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml initial] (start) at (0, 0) {};
+    \node[uml action] (a1) at (0, -1.1) {\todo{Action}};
+    \node[uml decision] (d1) at (0, -2.3) {};
+    \node[uml action] (a2) at (0, -3.5) {\todo{Action}};
+    \node[uml action] (a3) at (3.4, -2.3) {\todo{Alternative action}};
+    \node[uml final] (end) at (0, -4.7) {};
+    \draw[->] (start) -- (a1);
+    \draw[->] (a1) -- (d1);
+    \draw[->] (d1) -- node[uml guard, right] {[\todo{guard}]} (a2);
+    \draw[->] (d1) -- node[uml guard, above] {[else]} (a3);
+    \draw[->] (a3) |- (end);
+    \draw[->] (a2) -- (end);
+  \end{tikzpicture}
+  \caption{Activity diagram of UC-01.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml initial] (start) at (0, 0) {};
+    \node[uml state] (s1) at (2.8, 0) {\todo{State A}};
+    \node[uml state] (s2) at (8.0, 0) {\todo{State B}};
+    \node[uml final] (end) at (10.4, 0) {};
+    \draw[->] (start) -- node[uml label, above] {\todo{create}} (s1);
+    \draw[->] (s1) -- node[uml label, above] {\todo{event [guard] / effect}} (s2);
+    \draw[->] (s2) -- (end);
+  \end{tikzpicture}
+  \caption{State machine of \todo{domain object}.}
+\end{figure}
+
+\subsection{CSCI external interface requirements}
+\guidance{Requirements on the interfaces between the CSCI and external entities. May reference an Interface Requirements Specification.}
+
+\subsubsection{Interface identification and diagrams}
+\guidance{Project-unique identifier of each interface, the interfacing entities, which of them have fixed characteristics and which are being developed or modified, and one or more interface diagrams.}
+
+\subsubsection{\todo{IF-ID}: \todo{interface name}}
+\guidance{Identify the interface and its entities, then state the requirements on the CSCI side. The DID lists the topics a to g below, as applicable; they may be split into subparagraphs.}
+\paragraph{Priority}
+\guidance{Priority the CSCI must assign to the interface.}
+\paragraph{Type of interface}
+\guidance{For example real-time data transfer, storage and retrieval.}
+\paragraph{Data elements}
+\guidance{Per data element: identifiers and names, data type, size and format, units, range or enumeration, accuracy and precision, timing, frequency, volume and sequencing constraints, security and privacy constraints, sources and recipients.}
+\paragraph{Data element assemblies}
+\guidance{Records, messages, files, displays and reports: their elements and structure, medium, visual characteristics, relationships, timing constraints, security and privacy, sources and recipients.}
+\paragraph{Communication methods}
+\guidance{Links and media, message formatting, flow control, transfer rate, routing and addressing, transmission services, safety, security and privacy.}
+\paragraph{Protocols}
+\guidance{Protocol layer and priority, packeting, legality checks and error recovery, synchronisation, status reporting.}
+\paragraph{Other characteristics}
+\guidance{Physical compatibility of the interfacing entities, if any.}
+
+\subsection{CSCI internal interface requirements}
+\guidance{Requirements on interfaces inside the CSCI, or a statement that they are all left to the design.}
+
+\subsection{CSCI internal data requirements}
+\guidance{Requirements on data inside the CSCI, including databases and data files, or a statement that they are all left to the design.}
+
+\subsection{Adaptation requirements}
+\guidance{Installation-dependent data the CSCI must accept and the operational parameters that may vary by site or need.}
+
+\subsection{Safety requirements}
+\guidance{Requirements to prevent or minimise hazards to people, property and the environment, including unintended actions and failures to act.}
+
+\subsection{Security and privacy requirements}
+\guidance{Security and privacy environment, degree and kind of protection required, risks to withstand, safeguards, policy, accountability, and certification or accreditation criteria.}
+
+\subsection{CSCI environment requirements}
+\guidance{The environment the CSCI must run in, such as hardware and operating system.}
+
+\subsection{Computer resource requirements}
+\subsubsection{Computer hardware requirements}
+\guidance{Number, type, size and capacity of processors, memory, input/output, storage, communications and other equipment the CSCI must use.}
+\subsubsection{Computer hardware resource utilization requirements}
+\guidance{Maximum allowed use of each hardware resource (for example as a percentage of capacity) and the conditions under which it is measured.}
+\subsubsection{Computer software requirements}
+\guidance{Software the CSCI must use or incorporate (operating system, database, libraries), with name, version and documentation references.}
+\subsubsection{Computer communications requirements}
+\guidance{Geographic locations, topology, transmission techniques, data rates, gateways, volumes and timing the CSCI must use or meet.}
+
+\subsection{Software quality factors}
+\guidance{Requirements on quality factors from the contract or higher-level specifications: functionality, reliability, maintainability, availability, flexibility, portability, reusability, testability, usability and others.}
+\convention{State each factor with a measurable threshold and the condition it holds under.}
+
+\subsection{Design and implementation constraints}
+\guidance{Constraints on the design: required architecture or components, standards, programming languages, reuse of existing software, flexibility and expandability to provide for.}
+
+\subsection{Personnel-related requirements}
+\guidance{Number of simultaneous users, their skill levels, human factors and the handling of human error.}
+
+\subsection{Training-related requirements}
+\guidance{Training software to be included in the CSCI.}
+
+\subsection{Logistics-related requirements}
+\guidance{Effects on maintenance, support, transport, supply, facilities and equipment.}
+
+\subsection{Other requirements}
+\guidance{Requirements not covered above.}
+
+\subsection{Packaging requirements}
+\guidance{Packaging, labelling and handling of the CSCI for delivery.}
+
+\subsection{Precedence and criticality of requirements}
+\guidance{Order of precedence, criticality or weights of the requirements, or a statement that all are equal.}
+
+% =====================================================================
+\section{Qualification provisions}
+\label{sec:qualification}
+\guidance{Define the qualification methods (Demonstration, Test, Analysis, Inspection, special methods) and state the method for each requirement of section~3, for example in a table.}
+
+\begin{xltabular}{\linewidth}{@{}l X c c c c@{}}
+  \caption{Qualification method of each requirement (D, T, A, I).}\\
+  \toprule
+  Requirement & Short title & D & T & A & I \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Short title & D & T & A & I \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-AREA-01} & \todo{title} & & $\times$ & & \\
+\end{xltabular}
+
+% =====================================================================
+\section{Requirements traceability}
+\label{sec:traceability}
+\guidance{Trace each CSCI requirement to the system requirements it addresses, and each allocated system requirement to the CSCI requirements that address it.}
+\convention{With a single CSCI and no System/Subsystem Specification, trace to the needs and changes stated in the OCD (sections 4.2 and 5.3) and to the use cases.}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of the acronyms and abbreviations used, with their meanings; terms and definitions.}
+
+% =====================================================================
+\appendix
+\section{Domain model}
+\guidance{Appendixes are lettered and referenced from the body where their data would normally appear.}
+\convention{The analysis class diagram: domain concepts, attributes, associations with multiplicities. No operations and no technology here; those belong to the SDD.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml class] (c1) at (0, 0) {\umlclass{\todo{Concept A}}{\todo{attribute : Type}}{}};
+    \node[uml class] (c2) at (5.5, 0) {\umlclass{\todo{Concept B}}{\todo{attribute : Type}}{}};
+    \draw[uml association] (c1) --
+      node[uml label, pos=0.15, above] {1}
+      node[uml label, pos=0.85, above] {0..*}
+      node[uml label, midway, below] {\todo{association}} (c2);
+  \end{tikzpicture}
+  \caption{Domain model.}
+\end{figure}
+
+\end{document}

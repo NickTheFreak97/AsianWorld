@@ -1,0 +1,111 @@
+% Software Test Report -- DI-IPSC-81440 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+% Section 4 repeats per test (4.x) and per test case (4.x.2.y, 4.x.3.y).
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-STR-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Test Report}
+\docshort{STR}
+\didnumber{DI-IPSC-81440}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID), build tested}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial issue}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and software tested: identification numbers, titles, abbreviations, version and release numbers.}
+\convention{Name the build exactly: the git tag and commit, so the report can be reproduced.}
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+\subsection{Document overview}
+\guidance{Purpose and contents of this report, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Overview of test results}
+\subsection{Overall assessment of the software tested}
+\guidance{(a) The overall assessment of the software as shown by the results; (b) every remaining deficiency, limitation or constraint found by the tests (problem reports may be used); (c) for each: its impact on performance and the requirements it leaves unmet, its impact on the design to correct it, and a recommended solution.}
+\subsection{Impact of test environment}
+\guidance{How the test environment differs from the operational environment, and the effect of the differences on the results.}
+\subsection{Recommended improvements}
+\guidance{Recommended improvements to the design, operation or testing of the software, with their effect; ``None.'' if there are none.}
+
+% =====================================================================
+\section{Detailed test results}
+\subsection{\todo{QT-ID}: \todo{test name}}
+\guidance{Identify the test, as in the STD.}
+\subsubsection{Summary of test results}
+\guidance{A summary, preferably a table, of the completion status of each test case. Where a status is not ``as expected'', reference the paragraph that gives the details.}
+
+\begin{xltabular}{\linewidth}{@{}l X l l@{}}
+  \caption{Results of \todo{QT-ID}.}\\
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test case & Title & Result & Details \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{TC-AREA-01} & \todo{title} & \pass & \\
+  \idref{TC-AREA-02} & \todo{title} & \fail & \todo{4.1.2.1} \\
+\end{xltabular}
+
+\subsubsection{Problems encountered}
+\guidance{One subparagraph per test case that met problems.}
+\paragraph{\todo{TC-ID}}
+\guidance{(a) A brief description of the problems; (b) the procedure steps where they occurred; (c) references to the problem and change reports and to backup data; (d) the number of times the procedure or step was repeated to correct the problem, and the outcome of each attempt; (e) the backup points or steps from which testing was resumed.}
+
+\subsubsection{Deviations from test cases/procedures}
+\guidance{One subparagraph per test case run with deviations.}
+\paragraph{\todo{TC-ID}}
+\guidance{(a) The deviations: the run concerned and their nature (substituted equipment, steps skipped, schedule changes); red-lined procedures may show them; (b) the rationale for the deviations; (c) an assessment of their impact on the validity of the test case.}
+
+% =====================================================================
+\section{Test log}
+\guidance{A chronological record of the test events, possibly as a figure or appendix: (a) dates, times and locations of the tests; (b) the hardware and software configuration of each test, with versions; (c) date and time of each test-related activity; (d) who performed each activity and any witnesses.}
+\convention{The continuous integration run log, condensed: run identifier, commit, start and end time, who triggered it.}
+
+\begin{xltabular}{\linewidth}{@{}l l X l@{}}
+  \caption{Test log.}\\
+  \toprule
+  Date and time & Location & Activity and configuration & By \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Date and time & Location & Activity and configuration & By \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \todo{YYYY-MM-DD hh:mm} & \todo{site} & \todo{} & \todo{} \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

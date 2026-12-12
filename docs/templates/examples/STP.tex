@@ -1,0 +1,215 @@
+% Example Software Test Plan for LabLend, a fictional system.
+% It shows the form of a filled STP; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-STP-001}
+\docversion{1.0}
+\docdate{2026-12-23}
+\doctitle{Software Test Plan}
+\docshort{STP}
+\didnumber{DI-IPSC-81438}
+\systemname{LabLend}
+\csciname{LabLend Server (LL)}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{1.0}{2026-12-23}{Lifecycle Architecture milestone}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This plan applies to the qualification testing of the CSCI \emph{LabLend Server} (LL), from version 0.3.0 to 1.0.0.
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001); LL is its only CSCI (LL-SRS-001).
+\subsection{Document overview}
+Section 3 describes where the tests run, section 4 which tests are planned and why, section 5 when, section 6 which requirements each test covers.
+\subsection{Relationship to other plans}
+This plan details 5.9 of the Software Development Plan (LL-SDP-001). The test cases are in the STD (LL-STD-001); the results in one STR per iteration.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-SRS-001, \emph{LabLend Software Requirements Specification}, version 0.3.
+  \item LL-SDP-001, \emph{LabLend Software Development Plan}, version 1.1.
+  \item J.~Whittaker, J.~Arbon, J.~Carollo, \emph{How Google Tests Software}, Addison-Wesley, 2012.
+\end{itemize}
+
+% =====================================================================
+\section{Software test environment}
+\subsection{CI runner and lab-vm}
+Qualification tests run on the continuous integration runner until C2, and on lab-vm from C3 (SDP 5.9.2).
+\subsubsection{Software items}
+JUnit 5.11 and Testcontainers 1.20 (test harness); PostgreSQL 16 container; Keycloak 25 container standing in for the university SSO; Mailpit standing in for the mail relay; Gatling 3.11 for QT-PERF. All open source, supplied by the developer.
+\subsubsection{Hardware and firmware items}
+CI runner: 2 vCPU, 7 GB memory. lab-vm: 2 vCPU, 4 GB (supplied by the IT office from week 8).
+\subsubsection{Other materials}
+The synthetic data set \texttt{seed-lab.sql}: 180 items, 40 students, 3 technicians, 1 lab manager.
+\subsubsection{Proprietary nature, acquirer's rights, and licensing}
+All test software is open source; the acquirer may reuse it freely.
+\subsubsection{Installation, testing, and control}
+Test tools are pinned in the build file and installed by the build. The data set is versioned with the code.
+\subsubsection{Participating organizations}
+The developer; a student of another team as independent tester (SDP 5.9.1); the IT office for runs on lab-vm.
+\subsubsection{Personnel}
+One developer throughout; the independent tester for about 3 hours at the end of C1 and of C3.
+\subsubsection{Orientation plan}
+A 30-minute walk-through of the STD for the independent tester before the first run.
+\subsubsection{Tests to be performed}
+All the tests of section~4.2.
+
+% =====================================================================
+\section{Test identification}
+\subsection{General information}
+\subsubsection{Test levels}
+Unit and integration tests run on every change (SDP 5.7, 5.8) and are not described here. This plan covers CSCI qualification.
+\subsubsection{Test classes}
+Scenario tests (one per use case flow), boundary tests (limits of the SRS), concurrency tests, authorisation tests, time-driven tests with a controlled clock, and a load test.
+\subsubsection{General test conditions}
+Every test starts from \texttt{seed-lab.sql} in a fresh database. Every requirement with qualification method T in the SRS is covered by at least one test case. After a fix, the failed test and every test of the same test are rerun.
+\subsubsection{Test progression}
+QT-LOAN first, since the other tests assume a working lifecycle; then QT-TIME, QT-SEC and, on lab-vm, QT-PERF.
+\subsubsection{Data recording, reduction, and analysis}
+JUnit XML reports and Gatling reports are kept by CI for 90 days and summarised in the STR.
+
+\subsection{Planned tests}
+The tests were chosen with an Attribute--Component--Capability analysis (Whittaker et al., 2012). Each cell of table~\ref{tab:acc} counts the capabilities of a component that deliver an attribute, with the risk of the riskiest one. High-risk cells are tested first and in most depth.
+
+\begin{xltabular}{\linewidth}{@{}l *{4}{>{\centering\arraybackslash}X}@{}}
+  \caption{ACC grid: capabilities and highest risk (L, M, H).}\label{tab:acc}\\
+  \toprule
+  Component & Fair & Timely & Private & Responsive \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Component & Fair & Timely & Private & Responsive \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Catalogue & 1 (L) & -- & -- & 1 (M) \\
+  Loans & 3 (H) & 2 (H) & 1 (H) & 1 (M) \\
+  Notifications & -- & 2 (M) & 1 (M) & -- \\
+  Accounts & 1 (M) & 1 (L) & 2 (H) & -- \\
+\end{xltabular}
+
+\subsubsection{LL: LabLend Server}
+\paragraph{QT-LOAN: Loan lifecycle}
+\begin{fieldtable}{QT-LOAN\quad Loan lifecycle}
+  \field{Objective}{Show that loans follow the state machine of SRS figure 3, within the allowance and without double booking.}
+  \field{Test level}{CSCI qualification}
+  \field{Type or class}{Scenario, boundary, concurrency}
+  \field{Qualification method}{Test}
+  \field{Requirements addressed}{SRS-LOAN-01, 02, 03, 05, 07, 08}
+  \field{Special requirements}{Ten parallel clients for the concurrency case.}
+  \field{Data recorded}{Final state of every loan; HTTP status of every request.}
+  \field{Recording, reduction and analysis}{Automatic, JUnit XML.}
+  \field{Assumptions and constraints}{The SSO and mail stand-ins behave as the real services.}
+  \field{Safety, security and privacy}{Synthetic data only.}
+\end{fieldtable}
+
+\paragraph{QT-TIME: Time-driven transitions}
+\begin{fieldtable}{QT-TIME\quad Time-driven transitions}
+  \field{Objective}{Show that expiry, overdue marking and reminders happen at the times the SRS states, including on daylight saving days.}
+  \field{Test level}{CSCI qualification}
+  \field{Type or class}{Time-driven, boundary}
+  \field{Qualification method}{Test}
+  \field{Requirements addressed}{SRS-LOAN-04, 06; SRS-NOT-02, 03}
+  \field{Special requirements}{The application clock is set by the test (SDD DD-04).}
+  \field{Data recorded}{Loan states and outbox rows after each job run.}
+  \field{Recording, reduction and analysis}{Automatic, JUnit XML.}
+  \field{Assumptions and constraints}{Time zone Europe/Rome, as configured on lab-vm.}
+  \field{Safety, security and privacy}{Synthetic data only.}
+\end{fieldtable}
+
+\paragraph{QT-SEC: Authorisation and privacy}
+\begin{fieldtable}{QT-SEC\quad Authorisation and privacy}
+  \field{Objective}{Show that each role reaches exactly the operations of SRS table 2, and that a Student never sees another Student's loans.}
+  \field{Test level}{CSCI qualification}
+  \field{Type or class}{Authorisation, negative}
+  \field{Qualification method}{Test}
+  \field{Requirements addressed}{SRS-SEC-01, 02, 03}
+  \field{Special requirements}{One account per role in the SSO stand-in.}
+  \field{Data recorded}{HTTP status per endpoint and role.}
+  \field{Recording, reduction and analysis}{Automatic, JUnit XML.}
+  \field{Assumptions and constraints}{None.}
+  \field{Safety, security and privacy}{The test must not run against the real SSO tenant.}
+\end{fieldtable}
+
+\paragraph{QT-PERF: Response time under load}
+\begin{fieldtable}{QT-PERF\quad Response time under load}
+  \field{Objective}{Show that pages meet SRS-QUAL-01 and the resource budget with 50 users.}
+  \field{Test level}{CSCI qualification}
+  \field{Type or class}{Load}
+  \field{Qualification method}{Test}
+  \field{Requirements addressed}{SRS-QUAL-01, SRS-HW-02}
+  \field{Special requirements}{Runs on lab-vm, outside lab hours.}
+  \field{Data recorded}{Response time percentiles; CPU and memory every 10 seconds.}
+  \field{Recording, reduction and analysis}{Gatling report; resource samples reduced to 5-minute averages.}
+  \field{Assumptions and constraints}{The mix of pages follows the frequencies of the use cases.}
+  \field{Safety, security and privacy}{Synthetic data only.}
+\end{fieldtable}
+
+% =====================================================================
+\section{Test schedules}
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Qualification runs.}\\
+  \toprule
+  Iteration & Week & Tests and site \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Iteration & Week & Tests and site \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  C1 & 6 & QT-LOAN, QT-TIME on CI; independent run; STR for v0.3.0 \\
+  C2 & 7 & QT-LOAN, QT-TIME, QT-SEC on CI; STR for v0.4.0 \\
+  C3 & 8 & All tests on lab-vm; independent run; STR for v0.5.0 \\
+  T1 & 10 & All tests on lab-vm; STR for v1.0.0 \\
+\end{xltabular}
+
+% =====================================================================
+\section{Requirements traceability}
+Requirements with qualification methods other than T are verified as the SRS states and are not listed.
+
+\begin{xltabular}{\linewidth}{@{}l X@{}}
+  \caption{Requirements and the tests that address them.}\\
+  \toprule
+  Requirement & Tests \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Tests \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-LOAN-01} to \idref{03}, \idref{05}, \idref{07}, \idref{08} & QT-LOAN \\
+  \idref{SRS-LOAN-04}, \idref{06} & QT-TIME \\
+  \idref{SRS-NOT-02}, \idref{03} & QT-TIME \\
+  \idref{SRS-SEC-01} to \idref{03} & QT-SEC \\
+  \idref{SRS-QUAL-01}, \idref{SRS-HW-02} & QT-PERF \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[ACC] Attribute--Component--Capability analysis.
+  \item[QT] Qualification test: a named collection of test cases.
+\end{description}
+
+\end{document}

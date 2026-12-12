@@ -1,0 +1,153 @@
+% Software Test Plan -- DI-IPSC-81438 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+% A "test" is a named collection of test cases (the DID's own definition).
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-STP-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Test Plan}
+\docshort{STP}
+\didnumber{DI-IPSC-81438}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID)}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and software this plan applies to: identification numbers, titles, abbreviations, version and release numbers.}
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+\subsection{Document overview}
+\guidance{Purpose and contents of this plan, and any security or privacy considerations for its use.}
+\subsection{Relationship to other plans}
+\guidance{How this plan relates to other project management plans.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Software test environment}
+\guidance{The test environment at each test site. May reference the SDP for resources already described there.}
+
+\subsection{\todo{Test site name}}
+\guidance{Identify the site or sites where testing takes place, and describe its environment in the subparagraphs below.}
+\convention{For a small project the sites are usually the developer workstation and the continuous integration service.}
+\subsubsection{Software items}
+\guidance{Each software item needed at the site (operating system, compilers, test tools, simulators, data generators): name, version, purpose, media, whether the site supplies it, security considerations.}
+\subsubsection{Hardware and firmware items}
+\guidance{Each hardware and firmware item: name, version, purpose, period of use, quantity, whether the site supplies it, security considerations.}
+\subsubsection{Other materials}
+\guidance{Manuals, listings, media, test data and sample outputs: delivered or supplied by the site, type, layout, quantity, security considerations.}
+\subsubsection{Proprietary nature, acquirer's rights, and licensing}
+\guidance{For each element of the test environment.}
+\subsubsection{Installation, testing, and control}
+\guidance{Plans to acquire or develop each element, to install and check it before use, and to control and maintain it.}
+\subsubsection{Participating organizations}
+\guidance{Organisations taking part in the testing at the site, with their roles and responsibilities.}
+\subsubsection{Personnel}
+\guidance{Number, type and skill level of the people needed, the dates and times they are needed, and any special needs.}
+\subsubsection{Orientation plan}
+\guidance{Orientation and training given before and during testing.}
+\subsubsection{Tests to be performed}
+\guidance{The tests performed at the site, by reference to section~4.}
+
+% =====================================================================
+\section{Test identification}
+\subsection{General information}
+\subsubsection{Test levels}
+\guidance{The levels at which testing is performed, for example CSCI level and system level.}
+\convention{Unit, integration and CSCI qualification. Only qualification tests are described in the STD; unit and integration tests live in the code.}
+\subsubsection{Test classes}
+\guidance{The types or classes of test, for example timing, erroneous input, maximum capacity.}
+\convention{For example: scenario (one per use case flow), boundary (limits stated in the SRS), negative (invalid input), authorisation, performance.}
+\subsubsection{General test conditions}
+\guidance{Conditions that apply to all tests or groups of tests; the extent of testing, as a percentage of a defined total with its rationale; the approach to retesting and regression testing.}
+\subsubsection{Test progression}
+\guidance{The planned sequence of progressive or cumulative tests.}
+\subsubsection{Data recording, reduction, and analysis}
+\guidance{Manual, automatic and semi-automatic techniques for recording, reducing, analysing and keeping test results.}
+
+\subsection{Planned tests}
+\guidance{The total scope of the planned testing, then one subparagraph per item under test.}
+\convention{Choose the tests with an Attribute--Component--Capability (ACC) analysis, the method Google published in place of a test plan (Whittaker, Arbon and Carollo, \emph{How Google Tests Software}, 2012). Attributes are adjectives the product must earn, components are its parts, capabilities are what a component does to deliver an attribute. Each cell counts the capabilities to test and their risk; high-risk cells get qualification tests first.}
+
+\begin{xltabular}{\linewidth}{@{}l *{4}{>{\centering\arraybackslash}X}@{}}
+  \caption{ACC grid: capabilities per component and attribute, with risk (L, M, H).}\\
+  \toprule
+  Component & \todo{Attribute 1} & \todo{Attribute 2} & \todo{Attribute 3} & \todo{Attribute 4} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Component & \todo{Attribute 1} & \todo{Attribute 2} & \todo{Attribute 3} & \todo{Attribute 4} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \todo{Component A} & \todo{2 (H)} & & & \\
+\end{xltabular}
+
+\subsubsection{\todo{CSCI name (ID)}}
+\guidance{Identify the item under test by name and project-unique identifier; one subparagraph per test.}
+
+\paragraph{\todo{QT-ID}: \todo{test name}}
+\guidance{The DID lists ten items per test, which may reference 4.1 instead of repeating it.}
+\begin{fieldtable}{\todo{QT-ID}\quad\todo{test name}}
+  \field{Objective}{\todo{}}
+  \field{Test level}{\todo{CSCI qualification}}
+  \field{Type or class}{\todo{}}
+  \field{Qualification method}{\todo{Test | Demonstration | Analysis | Inspection, as stated in the SRS}}
+  \field{Requirements addressed}{\todo{SRS-AREA-nn} (or in section 6)}
+  \field{Special requirements}{\todo{Special inputs, database, facility time.}}
+  \field{Data recorded}{\todo{}}
+  \field{Recording, reduction and analysis}{\todo{}}
+  \field{Assumptions and constraints}{\todo{Timing, interfaces, equipment, personnel, database.}}
+  \field{Safety, security and privacy}{\todo{}}
+\end{fieldtable}
+
+% =====================================================================
+\section{Test schedules}
+\guidance{The test sites and time frames; per site, the on-site periods, pre-test set-up and orientation, data collection, the tests and retests, and the preparation, review and approval of the Software Test Report.}
+\convention{Align the schedule with the iterations of the SDP: each iteration ends with a qualification run and a Software Test Report.}
+
+% =====================================================================
+\section{Requirements traceability}
+\guidance{(a) Each test traced to the CSCI requirements it addresses (may be given in 4.2.x.y); (b) each requirement covered by this plan traced to the tests that address it.}
+
+\begin{xltabular}{\linewidth}{@{}l X@{}}
+  \caption{Requirements and the tests that address them.}\\
+  \toprule
+  Requirement & Tests \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Tests \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-AREA-01} & \todo{QT-ID} \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

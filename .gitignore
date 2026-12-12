@@ -83,3 +83,13 @@ fastlane/test_output
 *.fdb_latexmk
 *.xdv
 *.DS_Store
+# Claude-drawn architecture drafts (working material, not part of the deliverables)
+docs/Architecture/drafts/
+
+# Docker Compose: segreti locali
+deploy/.env
+deploy/secrets/*.pem
+
+# Bozze di Claude per back-end e deploy: fuori dal repository
+services/
+deploy/

@@ -1,0 +1,177 @@
+% Example Software Test Description for LabLend, a fictional system.
+% It shows the form of a filled STD; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-STD-001}
+\docversion{0.2}
+\docdate{2027-01-06}
+\doctitle{Software Test Description}
+\docshort{STD}
+\didnumber{DI-IPSC-81439}
+\systemname{LabLend}
+\csciname{LabLend Server (LL)}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{0.1}{2026-12-18}{TC-LOAN-01 to 03 (Elaboration)}{A.~Student}
+  \change{0.2}{2027-01-06}{QT-TIME: TC-TIME-01 and 02}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This document describes the qualification test cases of the CSCI \emph{LabLend Server} (LL), version 0.3.0. QT-SEC and QT-PERF will be added in C2 and C3.
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001); LL is its only CSCI.
+\subsection{Document overview}
+Section 3 prepares each test, section 4 describes its test cases, section 5 traces them to the requirements. Every test case is automated; the procedures below are what the automated test does, so the independent tester can follow and check it.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-SRS-001, \emph{LabLend Software Requirements Specification}, version 0.3.
+  \item LL-STP-001, \emph{LabLend Software Test Plan}, version 1.0.
+\end{itemize}
+
+% =====================================================================
+\section{Test preparations}
+\subsection{QT-LOAN: Loan lifecycle}
+\subsubsection{Hardware preparation}
+None beyond the CI runner of STP 3.1.
+\subsubsection{Software preparation}
+Check out the tag under test; run \texttt{./gradlew qualificationTest --tests 'QtLoan*'}. The build starts PostgreSQL, Keycloak and Mailpit containers, applies the migrations and loads \texttt{seed-lab.sql}.
+\subsubsection{Other pre-test preparations}
+None.
+
+\subsection{QT-TIME: Time-driven transitions}
+\subsubsection{Hardware preparation}
+None beyond the CI runner.
+\subsubsection{Software preparation}
+As for QT-LOAN, with \texttt{--tests 'QtTime*'}. The application starts with a test clock in zone Europe/Rome, which each test case sets.
+\subsubsection{Other pre-test preparations}
+None.
+
+% =====================================================================
+\section{Test descriptions}
+\subsection{QT-LOAN: Loan lifecycle}
+
+\subsubsection{TC-LOAN-01: Request within the allowance}
+Checks the main success scenario of UC-02.
+\paragraph{Requirements addressed} \reqref{SRS-LOAN-01}.
+\paragraph{Prerequisite conditions} Seed data loaded; student S-01 holds no loan; item OS-014 (oscilloscope) is Available.
+\paragraph{Test inputs} S-01 requests OS-014 from the next lab day for 7 days.
+\paragraph{Expected test results} A loan in state Requested for S-01 and OS-014; OS-014 shown as Reserved; the request in the Technicians' queue.
+\paragraph{Criteria for evaluating results} All three results present after step 4; no other loan created.
+\paragraph{Test procedure}
+\begin{testprocedure}
+  \teststep{Log in as S-01.}{The catalogue shows OS-014 as Available.}{SRS-CAT-01}
+  \teststep{Choose \emph{Request} on OS-014.}{The request form opens.}{SRS-LOAN-01}
+  \teststep{Enter the next lab day and 7 days; submit.}{Confirmation page; status Requested.}{SRS-LOAN-01}
+  \teststep{Log in as technician T-01; open the queue.}{The request of S-01 for OS-014 is listed.}{SRS-LOAN-01}
+\end{testprocedure}
+\paragraph{Assumptions and constraints} None.
+
+\subsubsection{TC-LOAN-02: Request beyond the allowance}
+Checks extension 2b of UC-02, at the boundary of 3 loans.
+\paragraph{Requirements addressed} \reqref{SRS-LOAN-02}.
+\paragraph{Prerequisite conditions} Student S-02 holds 2 loans (one Requested, one Active).
+\paragraph{Test inputs} Two requests from S-02, for items PS-003 and MM-021, each for 3 days.
+\paragraph{Expected test results} The first request succeeds (3 loans held); the second is refused, listing the 3 loans.
+\paragraph{Criteria for evaluating results} Exactly 3 open loans for S-02 at the end; the refusal names the allowance.
+\paragraph{Test procedure}
+\begin{testprocedure}
+  \teststep{Log in as S-02; request PS-003 for 3 days.}{Status Requested; the page shows 3 of 3 loans used.}{SRS-LOAN-02}
+  \teststep{Request MM-021 for 3 days.}{Refused; the 3 loans held are listed; no loan created.}{SRS-LOAN-02}
+\end{testprocedure}
+\paragraph{Assumptions and constraints} Allowance configured to 3 (SRS-ADP-01).
+
+\subsubsection{TC-LOAN-03: Simultaneous requests for one item}
+Checks extension 4b of UC-02 under concurrency.
+\paragraph{Requirements addressed} \reqref{SRS-LOAN-08}.
+\paragraph{Prerequisite conditions} Item FG-002 (function generator) Available; students S-10 to S-19 eligible.
+\paragraph{Test inputs} Ten requests for FG-002, one per student, released together by a barrier.
+\paragraph{Expected test results} Exactly one request succeeds; nine are answered with \emph{item taken}.
+\paragraph{Criteria for evaluating results} One loan for FG-002 in the database; no server error; repeat 20 times with the same outcome.
+\paragraph{Test procedure}
+\begin{testprocedure}
+  \teststep{Start ten clients, one per student, waiting at a barrier.}{All ten logged in.}{--}
+  \teststep{Release the barrier; each client submits its request.}{One confirmation, nine refusals naming the item as taken.}{SRS-LOAN-08}
+  \teststep{Count the open loans for FG-002.}{Exactly one.}{SRS-LOAN-08}
+  \teststep{Reset the data; repeat steps 1 to 3 twenty times.}{Same outcome every time.}{SRS-LOAN-08}
+\end{testprocedure}
+\paragraph{Assumptions and constraints} The runner must allow ten concurrent clients.
+
+\subsection{QT-TIME: Time-driven transitions}
+
+\subsubsection{TC-TIME-01: An uncollected approval expires}
+Checks the transition Approved to Expired.
+\paragraph{Requirements addressed} \reqref{SRS-LOAN-04}, \reqref{SRS-NOT-01}.
+\paragraph{Prerequisite conditions} Loan L-1 of S-03 approved at 2027-01-11 10:00.
+\paragraph{Test inputs} Clock set to 2027-01-13 09:50, then to 2027-01-13 10:10; the job run after each change.
+\paragraph{Expected test results} L-1 still Approved at 09:50; Expired at 10:10, with an expiry email queued for S-03.
+\paragraph{Criteria for evaluating results} State and outbox exactly as expected; a further job run changes nothing.
+\paragraph{Test procedure}
+\begin{testprocedure}
+  \teststep{Set the clock to 2027-01-13 09:50; run the job.}{L-1 Approved; no email queued.}{SRS-LOAN-04}
+  \teststep{Set the clock to 2027-01-13 10:10; run the job.}{L-1 Expired; one email for S-03 in the outbox.}{SRS-LOAN-04, SRS-NOT-01}
+  \teststep{Run the job again.}{No change.}{SRS-LOAN-04}
+\end{testprocedure}
+\paragraph{Assumptions and constraints} The 15-minute job period is replaced by explicit runs.
+
+\subsubsection{TC-TIME-02: Overdue on the day daylight saving starts}
+Checks that the overdue transition uses local midnight on a 23-hour day.
+\paragraph{Requirements addressed} \reqref{SRS-LOAN-06}.
+\paragraph{Prerequisite conditions} Loan L-2 of S-04 Active, due on 2027-03-27 (Saturday before daylight saving starts in Europe/Rome).
+\paragraph{Test inputs} Clock set to 2027-03-27 23:55, then 2027-03-28 00:05 local time; the job run after each change.
+\paragraph{Expected test results} L-2 Active at 23:55; Overdue at 00:05.
+\paragraph{Criteria for evaluating results} State as expected at both times.
+\paragraph{Test procedure}
+\begin{testprocedure}
+  \teststep{Set the clock to 2027-03-27 23:55 local; run the job.}{L-2 Active.}{SRS-LOAN-06}
+  \teststep{Set the clock to 2027-03-28 00:05 local; run the job.}{L-2 Overdue; a reminder queued for S-04.}{SRS-LOAN-06, SRS-NOT-02}
+\end{testprocedure}
+\paragraph{Assumptions and constraints} Time zone Europe/Rome (SRS-ADP-01).
+
+% =====================================================================
+\section{Requirements traceability}
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Requirements, test cases and use case flows.}\\
+  \toprule
+  Requirement & Test case & Use case flow \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Test case & Use case flow \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-LOAN-01} & TC-LOAN-01 & UC-02, main scenario \\
+  \idref{SRS-LOAN-02} & TC-LOAN-02 & UC-02, extension 2b \\
+  \idref{SRS-LOAN-08} & TC-LOAN-03 & UC-02, extension 4b \\
+  \idref{SRS-LOAN-04} & TC-TIME-01 & Loan state machine: Approved to Expired \\
+  \idref{SRS-LOAN-06} & TC-TIME-02 & Loan state machine: Active to Overdue \\
+  \idref{SRS-NOT-01} & TC-TIME-01 & UC-07 \\
+  \idref{SRS-NOT-02} & TC-TIME-02 & UC-07 \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[TC] Test case.
+  \item[Seed data] The synthetic data set \texttt{seed-lab.sql} of STP 3.1.3.
+\end{description}
+
+\end{document}

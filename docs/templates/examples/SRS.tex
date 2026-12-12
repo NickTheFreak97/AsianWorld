@@ -1,0 +1,506 @@
+% Example Software Requirements Specification for LabLend, a fictional system.
+% It shows the form of a filled SRS; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-SRS-001}
+\docversion{0.3}
+\docdate{2027-01-08}
+\doctitle{Software Requirements Specification}
+\docshort{SRS}
+\didnumber{DI-IPSC-81433}
+\systemname{LabLend}
+\csciname{LabLend Server (LL)}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{0.1}{2026-12-04}{Use case diagram and use case names (Inception)}{A.~Student}
+  \change{0.2}{2026-12-23}{Fully dressed UC-02 and UC-03; Loan state machine (Elaboration)}{A.~Student}
+  \change{0.3}{2027-01-08}{SRS-LOAN-08 extended to Requested loans; quality factors measured}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This specification applies to the CSCI \emph{LabLend Server}, identifier LL, version 0.3, part of the LabLend system version 1.0.
+
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory, described in the OCD (LL-OCD-001). The system consists of this one CSCI; it runs on a virtual machine of the department and is reached through a web browser.
+
+\subsection{Document overview}
+Section 3 states the requirements, section 4 how each is qualified, and section 5 their traceability to the changes of the OCD. The document contains no personal data.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-OCD-001, \emph{LabLend Operational Concept Description}, version 1.0, 2026-12-04.
+  \item LL-SDP-001, \emph{LabLend Software Development Plan}, version 1.1, 2026-12-23.
+  \item A.~Cockburn, \emph{Writing Effective Use Cases}, Addison-Wesley, 2001.
+  \item OpenID Foundation, \emph{OpenID Connect Core 1.0}, 2014.
+\end{itemize}
+
+% =====================================================================
+\section{Requirements}
+Every requirement below has an identifier of the form \texttt{SRS-<AREA>-<nn>}. Its qualification method is in section~\ref{sec:qual} and its origin in section~\ref{sec:trace}.
+
+\subsection{Required states and modes}
+LL has one mode, \emph{normal}, plus a \emph{maintenance} mode in which every page shows a notice and no loan can change state.
+\begin{requirements}
+  \req{SRS-MODE-01}{The CSCI shall offer a maintenance mode, switched on and off by the Lab Manager, in which it rejects every request that would change a loan and shows the reason on every page.}
+\end{requirements}
+
+\subsection{CSCI capability requirements}
+Figure~\ref{fig:uc} shows the use cases of LL. UC-02 and UC-03 are written in full below; the others are listed with their goal and will be completed in Construction.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml usecase] (uc1) at (0, 0) {UC-01 Browse\\catalogue};
+    \node[uml usecase] (uc2) at (0, -1.4) {UC-02 Request\\a loan};
+    \node[uml usecase] (uc6) at (0, -2.8) {UC-06 Cancel\\a request};
+    \node[uml usecase] (uc10) at (3.8, -3.5) {UC-10 Check\\eligibility};
+    \node[uml usecase] (uc3) at (0, -4.2) {UC-03 Decide\\a request};
+    \node[uml usecase] (uc4) at (0, -5.6) {UC-04 Hand over\\an item};
+    \node[uml usecase] (uc5) at (0, -7.0) {UC-05 Record\\a return};
+    \node[uml usecase] (uc8) at (0, -8.4) {UC-08 Maintain\\catalogue};
+    \node[uml usecase] (uc7) at (3.6, -6.3) {UC-07 Send\\reminders};
+    \node[uml usecase] (uc9) at (3.6, -8.4) {UC-09 Lift a\\suspension};
+    \umlsystem{LabLend Server}{(uc1)(uc8)(uc10)(uc9)}
+    \node[uml actor=Student] (st) at (-4.0, -1.4) {};
+    \node[uml actor=Technician] (te) at (-4.0, -6.3) {};
+    \node[uml actor=Clock] (cl) at (7.4, -6.3) {};
+    \node[uml actor=Lab Manager] (lm) at (7.4, -8.4) {};
+    \node[uml actor=Mail relay] (ml) at (7.4, -3.6) {};
+    \draw (st) -- (uc1);
+    \draw (st) -- (uc2);
+    \draw (st) -- (uc6);
+    \draw (te) -- (uc3);
+    \draw (te) -- (uc4);
+    \draw (te) -- (uc5);
+    \draw (te) -- (uc8);
+    \draw (cl) -- (uc7);
+    \draw (lm) -- (uc9);
+    \draw (ml) -- (uc7);
+    \draw[uml include] (uc2) -- node[uml guard, sloped] {\stereotype{include}} (uc10);
+    \draw[uml include] (uc4) -- node[uml guard, sloped] {\stereotype{include}} (uc10);
+  \end{tikzpicture}
+  \caption{Use cases of LabLend Server.}
+  \label{fig:uc}
+\end{figure}
+
+\subsubsection{Catalogue}
+The catalogue lists the items that can be lent.
+\begin{requirements}
+  \req{SRS-CAT-01}{The CSCI shall list every item that is not retired, with its code, name, category, shelf location and availability (Available, Reserved or On loan).}
+  \req{SRS-CAT-02}{The CSCI shall let a Technician add an item, change its name, category and location, and retire it.}
+  \req{SRS-CAT-03}{The CSCI shall refuse to retire an item that belongs to a loan in state Requested, Approved, Active or Overdue.}
+\end{requirements}
+Realised by UC-01 \emph{Browse catalogue} (Student finds an item and sees whether it can be requested) and UC-08 \emph{Maintain catalogue} (Technician keeps the list in line with the shelves).
+
+\subsubsection{Loans}
+A loan follows the state machine of figure~\ref{fig:loan}.
+\begin{requirements}
+  \req{SRS-LOAN-01}{The CSCI shall let an eligible Student request one Available item for 1 to 14 days, starting on a lab day no later than 7 days ahead.}
+  \req{SRS-LOAN-02}{The CSCI shall reject a request that would give the Student more than 3 loans in state Requested, Approved, Active or Overdue.}
+  \req{SRS-LOAN-03}{The CSCI shall let a Technician approve or reject a request in state Requested; a rejection shall carry a reason of 10 to 500 characters.}
+  \req{SRS-LOAN-04}{The CSCI shall move an Approved loan to Expired when its item has not been handed over within 48 hours of approval.}
+  \req{SRS-LOAN-05}{The CSCI shall record the hand-over and the return of an item with the Technician and the time.}
+  \req{SRS-LOAN-06}{The CSCI shall move an Active loan to Overdue at 00:00 local time of the day after its due date.}
+  \req{SRS-LOAN-07}{The CSCI shall let a Student cancel their own loan while it is Requested or Approved.}
+  \req{SRS-LOAN-08}{The CSCI shall never let an item belong to two loans in state Requested, Approved, Active or Overdue at the same time, including when requests arrive simultaneously.}
+\end{requirements}
+
+\begin{usecase}{UC-02}{Request a loan}
+  \field{Scope}{LabLend Server, black box}
+  \field{Level}{User goal}
+  \field{Primary actor}{Student}
+  \field{Stakeholders and interests}{\begin{cellitems}
+    \item Student: gets the item for the days needed, or learns at once why not.
+    \item Technician: receives only requests that can be granted.
+    \item Lab Manager: the allowance is respected, so equipment circulates.
+  \end{cellitems}}
+  \field{Preconditions}{The Student is authenticated through IF-SSO.}
+  \field{Minimal guarantees}{No loan is recorded unless every check passes; a refusal always states its reason.}
+  \field{Success guarantees}{A loan in state Requested exists for the item and period; the item shows as Reserved; the request appears in the Technicians' queue.}
+  \field{Trigger}{The Student chooses \emph{Request} on an Available item.}
+  \field{Main success scenario}{\begin{cellsteps}
+    \item The Student chooses \emph{Request} on an item of the catalogue.
+    \item The system checks the Student's eligibility (UC-10).
+    \item The Student enters the start day and the number of days.
+    \item The system validates the period and that the item is still Available.
+    \item The system records the loan as Requested and shows the item as Reserved.
+    \item The system confirms the request to the Student and adds it to the Technicians' queue.
+  \end{cellsteps}}
+  \field{Extensions}{\begin{cellext}
+    \item[2a.] The Student is suspended:
+    \item[2a1.] The system shows the end date of the suspension; the use case ends.
+    \item[2b.] The Student already holds 3 loans:
+    \item[2b1.] The system lists them; the use case ends.
+    \item[4a.] The period is outside 1--14 days, or the start is not a lab day within 7 days:
+    \item[4a1.] The system explains the limit; the use case resumes at step 3.
+    \item[4b.] Another request reserved the item in the meantime:
+    \item[4b1.] The system says so and returns to the catalogue; the use case ends.
+    \item[*a.] The session expires at any step:
+    \item[*a1.] The Student logs in again through IF-SSO and resumes at the same step.
+  \end{cellext}}
+  \field{Requirements}{\reqref{SRS-LOAN-01}, \reqref{SRS-LOAN-02}, \reqref{SRS-LOAN-08}, \reqref{SRS-NOT-03}}
+  \field{Special requirements}{\reqref{SRS-QUAL-01}, \reqref{SRS-QUAL-03}}
+  \field{Frequency}{About 60 per week in term, with peaks at the start of lab sessions.}
+  \field{Open issues}{None.}
+\end{usecase}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml initial] (start) at (0, 0) {};
+    \node[uml action] (sel) at (0, -1.0) {Choose \emph{Request}};
+    \node[uml action] (elig) at (0, -2.1) {Check eligibility (UC-10)};
+    \node[uml decision] (d1) at (0, -3.2) {};
+    \node[uml action] (per) at (0, -4.3) {Enter start day and days};
+    \node[uml decision] (d2) at (0, -5.4) {};
+    \node[uml decision] (d3) at (0, -6.5) {};
+    \node[uml action] (rec) at (0, -7.6) {Record loan as Requested};
+    \node[uml action] (conf) at (0, -8.7) {Confirm and queue};
+    \node[uml final] (end) at (0, -9.7) {};
+    \node[uml action] (why) at (4.6, -3.2) {Show reason\\(suspension or loans held)};
+    \node[uml action] (lim) at (-4.2, -5.4) {Explain the limit};
+    \node[uml action] (gone) at (4.6, -6.5) {Report item taken};
+    \node[uml flow final] (e1) at (7.2, -3.2) {};
+    \node[uml flow final] (e2) at (7.2, -6.5) {};
+    \draw[->] (start) -- (sel);
+    \draw[->] (sel) -- (elig);
+    \draw[->] (elig) -- (d1);
+    \draw[->] (d1) -- node[uml guard, right] {[eligible]} (per);
+    \draw[->] (d1) -- node[uml guard, above] {[else]} (why);
+    \draw[->] (why) -- (e1);
+    \draw[->] (per) -- (d2);
+    \draw[->] (d2) -- node[uml guard, right] {[period valid]} (d3);
+    \draw[->] (d2) -- node[uml guard, above] {[else]} (lim);
+    \draw[->] (lim) |- (per);
+    \draw[->] (d3) -- node[uml guard, right] {[item available]} (rec);
+    \draw[->] (d3) -- node[uml guard, above] {[else]} (gone);
+    \draw[->] (gone) -- (e2);
+    \draw[->] (rec) -- (conf);
+    \draw[->] (conf) -- (end);
+  \end{tikzpicture}
+  \caption{Activity diagram of UC-02 \emph{Request a loan}.}
+  \label{fig:uc02}
+\end{figure}
+
+\begin{usecase}{UC-03}{Decide a request}
+  \field{Scope}{LabLend Server, black box}
+  \field{Level}{User goal}
+  \field{Primary actor}{Technician}
+  \field{Stakeholders and interests}{\begin{cellitems}
+    \item Technician: decides quickly, with the item's state in view.
+    \item Student: learns the decision by email, with a reason if rejected.
+  \end{cellitems}}
+  \field{Preconditions}{The Technician is authenticated; the loan is Requested.}
+  \field{Minimal guarantees}{A loan changes state at most once, even if two Technicians decide it at the same moment.}
+  \field{Success guarantees}{The loan is Approved or Rejected; the Student has been notified (SRS-NOT-01).}
+  \field{Trigger}{The Technician opens a request from the queue.}
+  \field{Main success scenario}{\begin{cellsteps}
+    \item The system shows the request, the item and the Student's current loans.
+    \item The Technician approves the request.
+    \item The system records the loan as Approved, with the Technician and the time.
+    \item The system notifies the Student of the approval and of the 48-hour collection window.
+  \end{cellsteps}}
+  \field{Extensions}{\begin{cellext}
+    \item[2a.] The Technician rejects the request:
+    \item[2a1.] The Technician enters a reason; the system records the loan as Rejected, frees the item and notifies the Student.
+    \item[3a.] Another Technician decided the loan first:
+    \item[3a1.] The system shows the decision already taken; the use case ends.
+  \end{cellext}}
+  \field{Requirements}{\reqref{SRS-LOAN-03}, \reqref{SRS-NOT-01}}
+  \field{Frequency}{About 60 per week.}
+  \field{Open issues}{Whether a Technician may approve for fewer days than requested.}
+\end{usecase}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml initial] (i) at (0, 0) {};
+    \node[uml state] (req) at (2.2, 0) {Requested};
+    \node[uml state] (app) at (6.4, 0) {Approved};
+    \node[uml state] (act) at (10.6, 0) {Active};
+    \node[uml state] (rej) at (2.2, -2.4) {Rejected};
+    \node[uml state] (can) at (4.3, -4.2) {Cancelled};
+    \node[uml state] (exp) at (6.4, -3.4) {Expired};
+    \node[uml state] (ovd) at (10.6, -2.4) {Overdue};
+    \node[uml state] (ret) at (10.6, -4.8) {Returned};
+    \draw[->] (i) -- node[uml label, above] {request} (req);
+    \draw[->] (req) -- node[uml label, above] {approve / notify} (app);
+    \draw[->] (app) -- node[uml label, above] {hand over} (act);
+    \draw[->] (req) -- node[uml label, left] {reject(reason) / notify} (rej);
+    \draw[->] (req.south east) -- node[uml label, left, pos=0.5] {cancel} (can);
+    \draw[->] (app.south west) -- node[uml label, right, pos=0.5] {cancel} (can);
+    \draw[->] (app) -- node[uml label, right] {after(48 h) / notify} (exp);
+    \draw[->] (act) -- node[uml label, right, align=left] {at(00:00 after due)} (ovd);
+    \draw[->] (ovd) to[loop left, min distance=6mm] node[uml label, left] {at(00:00) / remind} (ovd);
+    \draw[->] (ovd) -- node[uml label, right] {return / count late} (ret);
+    \draw[->, rounded corners=3pt] (act.east) -- ++(0.9, 0) |- node[uml label, right, pos=0.25] {return} (ret.east);
+  \end{tikzpicture}
+  \caption{State machine of a Loan.}
+  \label{fig:loan}
+\end{figure}
+
+\subsubsection{Notifications and suspensions}
+\begin{requirements}
+  \req{SRS-NOT-01}{The CSCI shall email the Student when their request is approved, rejected or expires.}
+  \req{SRS-NOT-02}{The CSCI shall email the Student a reminder 2 days before the due date and once a day while the loan is Overdue.}
+  \req{SRS-NOT-03}{The CSCI shall suspend a Student for 30 days at their third return of an Overdue loan within 365 days; a suspended Student is not eligible.}
+  \req{SRS-NOT-04}{The CSCI shall let the Lab Manager lift a suspension, recording a reason.}
+\end{requirements}
+Realised by UC-07 \emph{Send reminders} (the Clock triggers the daily reminders) and UC-09 \emph{Lift a suspension}. UC-10 \emph{Check eligibility} is a subfunction included by UC-02 and UC-04: the Student is not suspended and holds fewer than 3 loans.
+
+\subsection{CSCI external interface requirements}
+\subsubsection{Interface identification and diagrams}
+LL has three external interfaces, shown in the context diagram of the OCD (figure~1 of LL-OCD-001). None of the external entities is modified by this project.
+\begin{description}[nosep, font=\ttfamily\bfseries]
+  \item[IF-WEB] Browser of Students, Technicians and the Lab Manager.
+  \item[IF-SSO] University single sign-on service (OpenID Connect provider).
+  \item[IF-MAIL] Department mail relay (SMTP).
+\end{description}
+
+\subsubsection{IF-SSO: University single sign-on}
+\paragraph{Priority} Highest: without it nobody can log in.
+\paragraph{Type of interface} Request--response, at login only.
+\paragraph{Data elements}
+\begin{requirements}
+  \req{SRS-IF-01}{The CSCI shall authenticate users with the OpenID Connect authorization code flow and read the claims \texttt{sub}, \texttt{name}, \texttt{email} and \texttt{groups}; it shall derive the role from \texttt{groups}.}
+\end{requirements}
+\paragraph{Data element assemblies} The ID token defined by OpenID Connect Core 1.0.
+\paragraph{Communication methods} HTTPS to the provider's published endpoints.
+\paragraph{Protocols} OpenID Connect Core 1.0 with PKCE.
+\paragraph{Other characteristics} None.
+
+\subsubsection{IF-MAIL: Department mail relay}
+\paragraph{Priority} Low: a failed email is retried and never blocks a loan.
+\paragraph{Type of interface} One-way message transfer.
+\paragraph{Data elements} Recipient address, subject, plain-text body.
+\paragraph{Data element assemblies} One message per notification.
+\paragraph{Communication methods}
+\begin{requirements}
+  \req{SRS-IF-02}{The CSCI shall submit email to the relay on port 587 with STARTTLS, at most 100 messages per hour.}
+\end{requirements}
+\paragraph{Protocols} SMTP submission.
+\paragraph{Other characteristics} None.
+
+\subsubsection{IF-WEB: Browser}
+The user interface. Its requirements are those of 3.2, 3.9 and 3.11; it imposes no further data or protocol requirement beyond HTTPS (SRS-SEC-01).
+
+\subsection{CSCI internal interface requirements}
+All internal interfaces are left to the design.
+
+\subsection{CSCI internal data requirements}
+\begin{requirements}
+  \req{SRS-DATA-01}{The CSCI shall keep a closed loan for 3 years, then delete the personal data it holds.}
+\end{requirements}
+
+\subsection{Adaptation requirements}
+\begin{requirements}
+  \req{SRS-ADP-01}{The CSCI shall read from its configuration: the allowance (default 3), the maximum loan length (14 days), the collection window (48 hours), the reminder lead (2 days), the suspension threshold and length (3 returns, 30 days), the lab days, and the local time zone.}
+\end{requirements}
+
+\subsection{Safety requirements}
+None: LL controls no equipment and no hazard depends on it.
+
+\subsection{Security and privacy requirements}
+\begin{requirements}
+  \req{SRS-SEC-01}{The CSCI shall serve every page over HTTPS and require an authenticated session for every page except the login page.}
+  \req{SRS-SEC-02}{The CSCI shall allow each operation only to the roles of table~\ref{tab:roles}.}
+  \req{SRS-SEC-03}{The CSCI shall show a Student only their own loans.}
+  \req{SRS-SEC-04}{The CSCI shall log every change of loan state with who made it and when, and keep the log as long as the loan.}
+  \req{SRS-SEC-05}{The CSCI shall store no personal data other than university ID, name and email address.}
+\end{requirements}
+
+\begin{xltabular}{\linewidth}{@{}X c c c@{}}
+  \caption{Operations allowed per role.}\label{tab:roles}\\
+  \toprule
+  Operation & Student & Technician & Lab Manager \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Operation & Student & Technician & Lab Manager \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Browse catalogue (UC-01) & $\times$ & $\times$ & $\times$ \\
+  Request, cancel own loan (UC-02, UC-06) & $\times$ & & \\
+  Decide, hand over, record return (UC-03 to UC-05) & & $\times$ & $\times$ \\
+  Maintain catalogue (UC-08) & & $\times$ & $\times$ \\
+  Lift a suspension, maintenance mode (UC-09) & & & $\times$ \\
+\end{xltabular}
+
+\subsection{CSCI environment requirements}
+\begin{requirements}
+  \req{SRS-ENV-01}{The CSCI shall run on Ubuntu 24.04 LTS and work with the two latest versions of Firefox, Chrome and Safari, on desktop and phone screens.}
+\end{requirements}
+
+\subsection{Computer resource requirements}
+\subsubsection{Computer hardware requirements}
+\begin{requirements}
+  \req{SRS-HW-01}{The CSCI shall run on a virtual machine with 2 virtual CPUs, 4 GB of memory and 20 GB of disk.}
+\end{requirements}
+\subsubsection{Computer hardware resource utilization requirements}
+\begin{requirements}
+  \req{SRS-HW-02}{Under the load of SRS-QUAL-01 the CSCI shall use at most 60\% of CPU on average over 5 minutes and at most 3 GB of memory.}
+\end{requirements}
+\subsubsection{Computer software requirements}
+\begin{requirements}
+  \req{SRS-SW-01}{The CSCI shall use PostgreSQL 16 as its database and a Java 21 runtime.}
+\end{requirements}
+\subsubsection{Computer communications requirements}
+The CSCI is reached only through the department reverse proxy, over the department network. No further requirement.
+
+\subsection{Software quality factors}
+\begin{requirements}
+  \req{SRS-QUAL-01}{With 50 concurrent users, 95\% of pages shall be served in under 1 second.}
+  \req{SRS-QUAL-02}{The CSCI shall be available at least 99\% of the time between 08:00 and 19:00 on lab days, measured per month.}
+  \req{SRS-QUAL-03}{Four out of five first-time Students shall complete UC-02 in under 2 minutes without help.}
+\end{requirements}
+
+\subsection{Design and implementation constraints}
+\begin{requirements}
+  \req{SRS-CON-01}{The CSCI shall be written in Java with Spring Boot, the stack the department IT office maintains.}
+  \req{SRS-CON-02}{The CSCI shall use only third-party software under licences that allow the department to modify and redistribute it.}
+\end{requirements}
+
+\subsection{Personnel-related requirements}
+About 400 Students, 3 Technicians and 1 Lab Manager; at most 50 users at once. Technicians must be able to record a hand-over in under 30 seconds at the desk (covered by SRS-QUAL-01 and the qualification test QT-PERF).
+
+\subsection{Training-related requirements}
+None.
+
+\subsection{Logistics-related requirements}
+None.
+
+\subsection{Other requirements}
+None.
+
+\subsection{Packaging requirements}
+\begin{requirements}
+  \req{SRS-PKG-01}{The CSCI shall be delivered as a container image and as the tagged source code from which it was built.}
+\end{requirements}
+
+\subsection{Precedence and criticality of requirements}
+Security requirements (SRS-SEC) take precedence over all others. Among capabilities, those realising essential changes of the OCD come before the others. SRS-LOAN-08 and SRS-SEC-03 are critical: they are handled as described in the SDP.
+
+% =====================================================================
+\section{Qualification provisions}
+\label{sec:qual}
+Methods: D demonstration, T test, A analysis, I inspection.
+
+\begin{xltabular}{\linewidth}{@{}l X c c c c@{}}
+  \caption{Qualification method of each requirement.}\\
+  \toprule
+  Requirement & Short title & D & T & A & I \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Short title & D & T & A & I \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-MODE-01} & Maintenance mode & $\times$ & & & \\
+  \idref{SRS-CAT-01} -- \idref{03} & Catalogue & & $\times$ & & \\
+  \idref{SRS-LOAN-01} -- \idref{07} & Loan lifecycle & & $\times$ & & \\
+  \idref{SRS-LOAN-08} & No double booking & & $\times$ & $\times$ & \\
+  \idref{SRS-NOT-01} -- \idref{04} & Notifications, suspensions & & $\times$ & & \\
+  \idref{SRS-IF-01}, \idref{SRS-IF-02} & External interfaces & $\times$ & & & \\
+  \idref{SRS-DATA-01} & Retention & & & & $\times$ \\
+  \idref{SRS-ADP-01} & Adaptation data & & & & $\times$ \\
+  \idref{SRS-SEC-01} -- \idref{05} & Security and privacy & & $\times$ & & $\times$ \\
+  \idref{SRS-ENV-01} & Environment & $\times$ & & & \\
+  \idref{SRS-HW-01}, \idref{SRS-HW-02} & Hardware & & $\times$ & & \\
+  \idref{SRS-SW-01} & Software & & & & $\times$ \\
+  \idref{SRS-QUAL-01} & Response time & & $\times$ & & \\
+  \idref{SRS-QUAL-02} & Availability & & & $\times$ & \\
+  \idref{SRS-QUAL-03} & Usability & $\times$ & & & \\
+  \idref{SRS-CON-01}, \idref{SRS-CON-02} & Constraints & & & & $\times$ \\
+  \idref{SRS-PKG-01} & Packaging & & & & $\times$ \\
+\end{xltabular}
+
+% =====================================================================
+\section{Requirements traceability}
+\label{sec:trace}
+LabLend has no System/Subsystem Specification, so the requirements trace to the changes of the OCD (LL-OCD-001, 4.2). Requirements of 3.7 to 3.18 trace to the constraints in sections 3.2 and 5.2 of the OCD.
+
+\begin{xltabular}{\linewidth}{@{}l X X@{}}
+  \caption{Changes of the OCD, use cases and requirements.}\\
+  \toprule
+  Change & Use cases & Requirements \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Change & Use cases & Requirements \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{CH-01} & UC-01, UC-08 & SRS-CAT-01 to 03 \\
+  \idref{CH-02} & UC-02, UC-06, UC-10 & SRS-LOAN-01, 02, 07, 08 \\
+  \idref{CH-03} & UC-03, UC-04, UC-05 & SRS-LOAN-03 to 06 \\
+  \idref{CH-04} & UC-07 & SRS-NOT-01, 02 \\
+  \idref{CH-05} & UC-07, UC-09, UC-10 & SRS-NOT-03, 04 \\
+  \idref{CH-06} & -- & Deferred: not in this version \\
+  \idref{CH-07} & -- & Deferred: not in this version \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[Eligible] A Student who is not suspended and holds fewer than 3 loans in state Requested, Approved, Active or Overdue.
+  \item[Lab day] A weekday on which the laboratory desk is open (configuration, SRS-ADP-01).
+  \item[Loan] One item lent to one Student for one period; its states are in figure~\ref{fig:loan}.
+  \item[OIDC] OpenID Connect.
+  \item[PKCE] Proof Key for Code Exchange.
+\end{description}
+
+% =====================================================================
+\appendix
+\section{Domain model}
+Figure~\ref{fig:domain} shows the concepts the requirements refer to. It carries no operations: those belong to the design (LL-SDD-001).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml class] (user) at (0, 0) {\umlclass{User}{universityId : String\\name : String\\email : String\\role : Role}{}};
+    \node[uml class] (loan) at (7.0, 0) {\umlclass{Loan}{status : LoanStatus\\start : Date\\due : Date\\requestedAt : Instant\\decidedAt : Instant [0..1]\\rejectionReason : String [0..1]}{}};
+    \node[uml class] (item) at (12.6, 0) {\umlclass{Item}{code : String\\name : String\\location : String\\retired : Boolean}{}};
+    \node[uml class] (cat) at (12.6, -3.6) {\umlclass{Category}{name : String}{}};
+    \node[uml class] (sus) at (0, -3.9) {\umlclass{Suspension}{from : Date\\until : Date\\liftReason : String [0..1]}{}};
+    \node[uml class] (st) at (7.0, -4.8) {\umlclass{\stereotype{enumeration}\\LoanStatus}{Requested\\Approved\\Rejected\\Cancelled\\Expired\\Active\\Overdue\\Returned}{}};
+    % Two associations between the same classes: role names in the middle,
+    % multiplicities at the ends.
+    \draw[uml association] ([yshift=4mm]user.east) --
+      node[uml label, pos=0.07, above] {1}
+      node[uml label, pos=0.5, above] {borrower}
+      node[uml label, pos=0.93, above] {0..*} ([yshift=4mm]user.east -| loan.west);
+    \draw[uml association] ([yshift=-4mm]user.east) --
+      node[uml label, pos=0.07, below] {0..1}
+      node[uml label, pos=0.5, below] {decidedBy}
+      node[uml label, pos=0.93, below] {0..*} ([yshift=-4mm]user.east -| loan.west);
+    \draw[uml association] (loan) -- node[uml label, pos=0.15, above] {0..*} node[uml label, pos=0.85, above] {1} (item);
+    \draw[uml association] (item) -- node[uml label, pos=0.15, right] {0..*} node[uml label, pos=0.85, right] {1} (cat);
+    \draw[uml association] (user) -- node[uml label, pos=0.15, right] {1} node[uml label, pos=0.85, right] {0..*} (sus);
+    \draw[uml dependency] (loan) -- (st);
+  \end{tikzpicture}
+  \caption{Domain model of LabLend.}
+  \label{fig:domain}
+\end{figure}
+
+\end{document}

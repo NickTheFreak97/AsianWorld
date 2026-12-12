@@ -1,0 +1,367 @@
+% Software Development Plan -- DI-IPSC-81427 (MIL-STD-498).
+% Outline verified against the DID (DD Form 1664, 5 Dec 1994).
+% Sections 4 and 5: an activity the project does not perform is answered
+% with \notapplicable, as the DID prescribes. Each paragraph of sections 4
+% and 5 also names its risks and how they are handled.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-SDP-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Development Plan}
+\docshort{SDP}
+\didnumber{DI-IPSC-81427}
+\systemname{\todo{System}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and software this plan applies to: identification numbers, titles, abbreviations, version and release numbers.}
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+\subsection{Document overview}
+\guidance{Purpose and contents of this plan, and any security or privacy considerations for its use.}
+\subsection{Relationship to other plans}
+\guidance{How this plan relates to other project management plans, if any.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced in this plan, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Overview of required work}
+\guidance{The context for the planning that follows, as applicable: (a) requirements and constraints on the system and software; (b) requirements and constraints on project documentation; (c) position of the project in the system life cycle; (d) the acquisition strategy and its constraints; (e) requirements and constraints on schedules and resources; (f) other requirements and constraints, such as security, privacy, methods, standards, hardware and software interdependencies.}
+\convention{Item (b) holds the tailoring of MIL-STD-498: which data items are produced, merged or omitted, and why. The other documents point here instead of repeating it.}
+
+\begin{xltabular}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+  \caption{Tailoring of the MIL-STD-498 data items.}\\
+  \toprule
+  Data item & DID & Decision & Rationale \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Data item & DID & Decision & Rationale \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  SDP & DI-IPSC-81427 & Produced & \todo{} \\
+  OCD & DI-IPSC-81430 & Produced & \todo{} \\
+  SRS & DI-IPSC-81433 & Produced & \todo{} \\
+  SDD & DI-IPSC-81435 & Produced & \todo{} \\
+  IDD & DI-IPSC-81436 & Merged into SDD & \todo{} \\
+  DBDD & DI-IPSC-81437 & Merged into SDD & \todo{} \\
+  STP & DI-IPSC-81438 & Produced & \todo{} \\
+  STD & DI-IPSC-81439 & Produced & \todo{} \\
+  STR & DI-IPSC-81440 & Produced & \todo{} \\
+  SVD & DI-IPSC-81442 & Produced & \todo{} \\
+  \todo{SSS, SSDD, IRS} & & Omitted & \todo{} \\
+  \todo{SPS, SIP, STrP, SUM, \ldots} & & Omitted & \todo{} \\
+\end{xltabular}
+
+% =====================================================================
+\section{Plans for performing general software development activities}
+\guidance{Activities the project does not perform are answered ``Not applicable.'' Differences between builds are noted in each paragraph. Each paragraph also names its risks and uncertainties and how they are handled.}
+
+\subsection{Software development process}
+\guidance{The development process to be used, covering every contractual clause on the subject: planned builds, their objectives, and the activities performed in each build.}
+\convention{Describe the Unified Process here: phases (Inception, Elaboration, Construction, Transition), their milestones (Lifecycle Objectives, Lifecycle Architecture, Initial Operational Capability, Product Release), and the iterations of each phase. An iteration is a build in MIL-STD-498 terms. Map the UP artifacts to the data items of section~3.}
+
+\begin{xltabular}{\linewidth}{@{}l l X X@{}}
+  \caption{Iterations (builds), their objectives and exit criteria.}\\
+  \toprule
+  Iteration & Phase & Objective & Exit criterion \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Iteration & Phase & Objective & Exit criterion \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \todo{I1} & Inception & \todo{} & \todo{Lifecycle Objectives milestone} \\
+  \todo{E1} & Elaboration & \todo{} & \todo{} \\
+\end{xltabular}
+
+\subsection{General plans for software development}
+\subsubsection{Software development methods}
+\guidance{The methods to be used, with the manual and automated tools and procedures supporting them. May reference other paragraphs of this plan where a method is better described with its activity.}
+\subsubsection{Standards for software products}
+\guidance{The standards for representing requirements, design, code, test cases, test procedures and test results. For code, per language and at a minimum: (a) format; (b) header comments; (c) other comments; (d) naming conventions; (e) restrictions on language constructs; (f) restrictions on the complexity of code aggregates.}
+\convention{UML 2.5 for diagrams; the fully dressed use case format; Architecture Decision Records for design decisions; the identifier scheme shared by all documents.}
+\subsubsection{Reusable software products}
+\paragraph{Incorporating reusable software products}
+\guidance{How reusable software products (libraries, frameworks) are identified, evaluated and incorporated, the scope of the search and the evaluation criteria; the candidates known today with their benefits, drawbacks and restrictions.}
+\paragraph{Developing reusable software products}
+\guidance{How opportunities to develop reusable software products are identified, evaluated and reported.}
+\subsubsection{Handling of critical requirements}
+\paragraph{Safety assurance}
+\guidance{Approach to requirements designated critical for safety.}
+\paragraph{Security assurance}
+\guidance{Approach to requirements designated critical for security.}
+\paragraph{Privacy assurance}
+\guidance{Approach to requirements designated critical for privacy.}
+\paragraph{Assurance of other critical requirements}
+\guidance{Approach to any other requirement designated critical.}
+\subsubsection{Computer hardware resource utilization}
+\guidance{How computer hardware resources are allocated and their use monitored.}
+\subsubsection{Recording rationale}
+\guidance{How the rationale for key decisions is recorded for the support agency: what counts as a key decision on this project, and where the rationale is kept.}
+\subsubsection{Access for acquirer review}
+\guidance{How the acquirer gets access to the developer's facilities, products and activities for review.}
+\convention{For example: read access to the repository, the issue tracker and the published documents.}
+
+% =====================================================================
+\section{Plans for performing detailed software development activities}
+\guidance{For each activity: the approach (methods, procedures, tools) to the technical tasks, to recording results, and to preparing deliverables. Activities not performed are answered ``Not applicable.'' Each paragraph names its risks and uncertainties. May reference 4.2.1 where methods are described.}
+
+\subsection{Project planning and oversight}
+\subsubsection{Software development planning}
+\guidance{Planning of software development, including updates to this plan.}
+\subsubsection{CSCI test planning}
+\guidance{Planning of CSCI qualification testing.}
+\subsubsection{System test planning}
+\guidance{Planning of system qualification testing.}
+\subsubsection{Software installation planning}
+\guidance{Planning of installation at user sites.}
+\subsubsection{Software transition planning}
+\guidance{Planning of the transition to the support agency.}
+\subsubsection{Following and updating plans}
+\guidance{How plans are followed and updated, including the intervals for management review.}
+
+\subsection{Establishing a software development environment}
+\subsubsection{Software engineering environment}
+\guidance{Hardware, software and tools used to develop the software.}
+\subsubsection{Software test environment}
+\guidance{Hardware, software and tools used to test the software.}
+\subsubsection{Software development library}
+\guidance{The controlled library holding the software products under development.}
+\convention{The git repository, its branching model and its protected branches.}
+\subsubsection{Software development files}
+\guidance{The files recording the development of each unit: design, code, test cases and results.}
+\subsubsection{Non-deliverable software}
+\guidance{Software used in development but not delivered, such as scripts and test harnesses.}
+
+\subsection{System requirements analysis}
+\subsubsection{Analysis of user input}
+\guidance{How input from users and the acquirer is gathered and analysed.}
+\subsubsection{Operational concept}
+\guidance{How the operational concept is defined and recorded (OCD).}
+\subsubsection{System requirements}
+\guidance{How system requirements are defined and recorded.}
+
+\subsection{System design}
+\subsubsection{System-wide design decisions}
+\guidance{How system-wide design decisions are taken and recorded.}
+\subsubsection{System architectural design}
+\guidance{How the system architecture is defined and recorded.}
+
+\subsection{Software requirements analysis}
+\guidance{How software requirements are analysed and recorded (SRS).}
+\convention{Use case modelling: actors, use case diagram, fully dressed use cases for the significant ones, activity diagrams for complex flows, state machines for domain objects with a lifecycle.}
+
+\subsection{Software design}
+\subsubsection{CSCI-wide design decisions}
+\guidance{How CSCI-wide design decisions are taken and recorded (SDD section 3).}
+\subsubsection{CSCI architectural design}
+\guidance{How the CSCI architecture is defined and recorded (SDD section 4).}
+\subsubsection{CSCI detailed design}
+\guidance{How the detailed design of each software unit is defined and recorded (SDD section 5).}
+
+\subsection{Software implementation and unit testing}
+\subsubsection{Software implementation}
+\guidance{How the software units are implemented.}
+\subsubsection{Preparing for unit testing}
+\guidance{How unit test cases and procedures are prepared.}
+\subsubsection{Performing unit testing}
+\guidance{How unit tests are run.}
+\subsubsection{Revision and retesting}
+\guidance{How units are revised and retested after a failure.}
+\subsubsection{Analyzing and recording unit test results}
+\guidance{How unit test results are analysed and recorded.}
+
+\subsection{Unit integration and testing}
+\subsubsection{Preparing for unit integration and testing}
+\guidance{How integration test cases and procedures are prepared.}
+\subsubsection{Performing unit integration and testing}
+\guidance{How integration tests are run.}
+\subsubsection{Revision and retesting}
+\guidance{How integrated units are revised and retested.}
+\subsubsection{Analyzing and recording unit integration and test results}
+\guidance{How integration results are analysed and recorded.}
+
+\subsection{CSCI qualification testing}
+\subsubsection{Independence in CSCI qualification testing}
+\guidance{Who performs qualification testing, and how they are independent of the developers of the CSCI.}
+\subsubsection{Testing on the target computer system}
+\guidance{How qualification testing is run on the target computer system or an equivalent.}
+\subsubsection{Preparing for CSCI qualification testing}
+\guidance{How qualification test cases and procedures are prepared (STP, STD).}
+\subsubsection{Dry run of CSCI qualification testing}
+\guidance{How the procedures are rehearsed before the formal run.}
+\subsubsection{Performing CSCI qualification testing}
+\guidance{How qualification tests are run.}
+\subsubsection{Revision and retesting}
+\guidance{How the CSCI is revised and retested after a failure.}
+\subsubsection{Analyzing and recording CSCI qualification test results}
+\guidance{How qualification results are analysed and recorded (STR).}
+
+\subsection{CSCI/HWCI integration and testing}
+\subsubsection{Preparing for CSCI/HWCI integration and testing}
+\guidance{Integration of software with hardware configuration items.}
+\subsubsection{Performing CSCI/HWCI integration and testing}\subsubsection{Revision and retesting}\subsubsection{Analyzing and recording CSCI/HWCI integration and test results}
+\subsection{System qualification testing}
+\subsubsection{Independence in system qualification testing}
+\guidance{Who performs system qualification testing and how they are independent.}
+\subsubsection{Testing on the target computer system}\subsubsection{Preparing for system qualification testing}\subsubsection{Dry run of system qualification testing}\subsubsection{Performing system qualification testing}\subsubsection{Revision and retesting}\subsubsection{Analyzing and recording system qualification test results}
+\subsection{Preparing for software use}
+\subsubsection{Preparing the executable software}
+\guidance{How the executable software for user sites is built and packaged.}
+\subsubsection{Preparing version descriptions for user sites}
+\guidance{How version descriptions (SVD) for user sites are prepared.}
+\subsubsection{Preparing user manuals}
+\guidance{How user manuals are prepared.}
+\subsubsection{Installation at user sites}
+\guidance{How the software is installed at user sites and users are assisted.}
+
+\subsection{Preparing for software transition}
+\subsubsection{Preparing the executable software}
+\guidance{Executable software for the support site.}
+\subsubsection{Preparing source files}
+\guidance{Source files for the support site.}
+\subsubsection{Preparing version descriptions for the support site}
+\guidance{Version descriptions for the support site.}
+\subsubsection{Preparing the ``as built'' CSCI design and other software support information}
+\guidance{The design as actually built, with the information needed to support the software.}
+\subsubsection{Updating the system design description}
+\guidance{Updates to the system design description.}
+\subsubsection{Preparing support manuals}
+\guidance{Manuals for the support agency.}
+\subsubsection{Transition to the designated support site}
+\guidance{Handing the software over to the support site.}
+
+\subsection{Software configuration management}
+\subsubsection{Configuration identification}
+\guidance{Which items are placed under configuration control and how they are identified.}
+\subsubsection{Configuration control}
+\guidance{How changes to controlled items are proposed, evaluated, approved and made.}
+\subsubsection{Configuration status accounting}
+\guidance{How the status of controlled items and of proposed changes is recorded and reported.}
+\subsubsection{Configuration audits}
+\guidance{How configuration audits are performed.}
+\subsubsection{Packaging, storage, handling, and delivery}
+\guidance{How deliverable products are packaged, stored, handled and delivered.}
+
+\subsection{Software product evaluation}
+\subsubsection{In-process and final software product evaluations}
+\guidance{Which products are evaluated, when, and against which criteria.}
+\subsubsection{Software product evaluation records, including items to be recorded}
+\guidance{What is recorded for each evaluation.}
+\subsubsection{Independence in software product evaluation}
+\guidance{How evaluators are independent of the authors of the product.}
+
+\subsection{Software quality assurance}
+\subsubsection{Software quality assurance evaluations}
+\guidance{Evaluations of activities and products to ensure they follow the plan.}
+\subsubsection{Software quality assurance records, including items to be recorded}
+\guidance{What is recorded for each evaluation.}
+\subsubsection{Independence in software quality assurance}
+\guidance{How quality assurance is independent of development.}
+
+\subsection{Corrective action}
+\subsubsection{Problem/change reports}
+\guidance{Problem and change reports and the items they record. Candidates: project, originator, number, name, affected element or document, origination date, category and priority, description, assigned analyst and dates, analysis time, recommended solution, impacts, status, approval, follow-up actions, corrector, correction date, version corrected, correction time, description of the solution.}
+\convention{Issues in the tracker, with a template carrying these fields.}
+\subsubsection{Corrective action system}
+\guidance{The system that tracks problems to closure.}
+
+\subsection{Joint technical and management reviews}
+\subsubsection{Joint technical reviews}
+\guidance{Technical reviews with the acquirer, including a proposed set of reviews.}
+\subsubsection{Joint management reviews}
+\guidance{Management reviews with the acquirer, including a proposed set of reviews.}
+\convention{One review at the end of each phase, at its UP milestone.}
+
+\subsection{Other software development activities}
+\subsubsection{Risk management}
+\guidance{Risk management, including the known risks and the strategy for each.}
+\convention{In the Unified Process the risk list drives the order of iterations: the riskiest use cases are built first.}
+
+\begin{xltabular}{\linewidth}{@{}l X c c X@{}}
+  \caption{Risk register.}\\
+  \toprule
+  Risk & Description & Prob. & Impact & Strategy and trigger \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Risk & Description & Prob. & Impact & Strategy and trigger \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{RK-01} & \todo{} & \todo{H} & \todo{H} & \todo{} \\
+\end{xltabular}
+
+\subsubsection{Software management indicators}
+\guidance{The indicators used to manage the project.}
+\subsubsection{Security and privacy}
+\guidance{Security and privacy of the development effort itself.}
+\subsubsection{Subcontractor management}
+\guidance{Management of subcontractors.}
+\subsubsection[Interface with software IV\&V agents]{Interface with software independent verification and validation (IV\&V) agents}
+\guidance{Cooperation with IV\&V agents.}
+\subsubsection{Coordination with associate developers}
+\guidance{Coordination with other developers working on the same system.}
+\subsubsection{Improvement of project processes}
+\guidance{How the project's own processes are improved.}
+\subsubsection{Other activities not covered elsewhere in the plan}
+\guidance{Any other activity.}
+
+% =====================================================================
+\section{Schedules and activity network}
+\guidance{(a) Schedules showing the activities of each build, their start, the availability of draft and final deliverables, other milestones, and the completion of each activity. (b) An activity network showing the dependencies among activities and those that most constrain the schedule.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{ganttchart}[vgrid, hgrid, x unit=7mm, y unit title=5mm, y unit chart=5mm,
+      title height=1, bar height=0.55, group height=0.3, milestone height=0.6]{1}{12}
+    \gantttitle{Week}{12} \\
+    \gantttitlelist{1,...,12}{1} \\
+    \ganttgroup{Inception}{1}{1} \\
+    \ganttbar{\todo{I1}}{1}{1} \\
+    \ganttmilestone{Lifecycle Objectives}{1} \\
+    \ganttgroup{Elaboration}{2}{4} \\
+    \ganttbar{\todo{E1}}{2}{4} \\
+    \ganttmilestone{Lifecycle Architecture}{4}
+  \end{ganttchart}
+  \caption{Schedule by phase, iteration and milestone.}
+\end{figure}
+
+% =====================================================================
+\section{Project organization and resources}
+\subsection{Project organization}
+\guidance{The organisational structure: organisations involved, their relationships, and the authority and responsibility of each for the required activities.}
+\subsection{Project resources}
+\guidance{As applicable: (a) personnel: staff-loading over time, its breakdown by responsibility, skill levels, locations and clearances; (b) developer facilities; (c) equipment, software, services, documentation, data and facilities furnished by the acquirer, with when they are needed; (d) other resources, with a plan to obtain them.}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

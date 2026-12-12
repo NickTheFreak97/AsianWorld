@@ -1,0 +1,107 @@
+% Software Test Description -- DI-IPSC-81439 (MIL-STD-498).
+% Outline verified against the DID text; headings keep its numbering.
+% Section 3 and 4 repeat per test (3.x, 4.x) and per test case (4.x.y).
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-STD-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Test Description}
+\docshort{STD}
+\didnumber{DI-IPSC-81439}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID)}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and software this document applies to: identification numbers, titles, abbreviations, version and release numbers.}
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+\subsection{Document overview}
+\guidance{Purpose and contents of this document, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{Test preparations}
+\subsection{\todo{QT-ID}: \todo{test name}}
+\guidance{Identify the test (as in the STP) and describe it briefly; may reference information given earlier.}
+\subsubsection{Hardware preparation}
+\guidance{Procedures to prepare the hardware: which hardware, switch settings and cabling, diagrams, steps to bring it to a ready state.}
+\subsubsection{Software preparation}
+\guidance{Procedures to prepare the item under test and related software: which software, its storage media, loading sequence, common initialisation for all test cases.}
+\convention{For automated tests: the commit or tag under test, the command that builds it, and the command that seeds the test data.}
+\subsubsection{Other pre-test preparations}
+\guidance{Any other actions by people or preparations needed before the test.}
+
+% =====================================================================
+\section{Test descriptions}
+\subsection{\todo{QT-ID}: \todo{test name}}
+\guidance{Identify the test; one subparagraph per test case.}
+
+\subsubsection{\todo{TC-ID}: \todo{test case name}}
+\guidance{Identify the test case, state its purpose and describe it briefly.}
+\convention{Derive each test case from one flow of a use case: the main success scenario or one extension. Name that flow here, for example ``UC-02, extension 3a''. Boundary cases come from the limits stated in the SRS.}
+
+\paragraph{Requirements addressed}
+\guidance{The CSCI requirements the test case addresses. May be given in section~5 instead.}
+\paragraph{Prerequisite conditions}
+\guidance{Conditions to establish before the test case: hardware and software configuration; flags, initial breakpoints, pointers, control parameters and initial data; preset hardware conditions; initial timing conditions; conditioning of the simulated environment; other special conditions.}
+\paragraph{Test inputs}
+\guidance{For each input: name, purpose and description (range, accuracy); its source and how it is selected; whether it is real or simulated; time or event sequence. Inputs should cover a minimum reasonable data set, the valid range including overload and worst cases, invalid types and values, and allow retesting.}
+\paragraph{Expected test results}
+\guidance{All expected results, intermediate and final.}
+\paragraph{Criteria for evaluating results}
+\guidance{As applicable: acceptable range or accuracy of outputs; minimum combinations of inputs and outputs that make an acceptable result; maximum and minimum duration; maximum number of interrupts or halts; allowed severity of processing errors; conditions that make the result inconclusive and require a retest; conditions that point to irregular input, database or procedure; allowed indications of control, status and results, and readiness for the next test case; other criteria.}
+\paragraph{Test procedure}
+\guidance{A series of numbered steps in order. Per step: the operator actions and equipment operation; the expected result and evaluation criteria; the requirements the step addresses (may be given in section~5); the actions to take if the program stops or reports an error; the procedures to reduce and analyse the results. Procedures may be placed in an appendix.}
+\begin{testprocedure}
+  \teststep{\todo{Action}}{\todo{Expected result}}{\todo{SRS-AREA-nn}}
+  \teststep{\todo{Action}}{\todo{Expected result}}{\todo{SRS-AREA-nn}}
+\end{testprocedure}
+\paragraph{Assumptions and constraints}
+\guidance{Assumptions made and constraints imposed (timing, interfaces, equipment, personnel, database); approved waivers or exceptions and their effect.}
+
+% =====================================================================
+\section{Requirements traceability}
+\guidance{(a) Each test case traced to the requirements it addresses (to the procedure step, if several); (b) each requirement covered by this document traced to the test cases that address it.}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Requirements, test cases and use case flows.}\\
+  \toprule
+  Requirement & Test cases & Use case flow \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Test cases & Use case flow \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-AREA-01} & \todo{TC-ID} & \todo{UC-nn main} \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\end{document}

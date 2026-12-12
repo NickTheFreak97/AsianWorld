@@ -1,0 +1,460 @@
+% Example Software Development Plan for LabLend, a fictional system.
+% It shows the form of a filled SDP; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-SDP-001}
+\docversion{1.1}
+\docdate{2026-12-23}
+\doctitle{Software Development Plan}
+\docshort{SDP}
+\didnumber{DI-IPSC-81427}
+\systemname{LabLend}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{1.0}{2026-12-04}{Lifecycle Objectives milestone}{A.~Student}
+  \change{1.1}{2026-12-23}{Lifecycle Architecture: RK-02 closed, RK-03 added, C3 shortened}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This plan applies to LabLend version 1.0 and its only CSCI, \emph{LabLend Server} (LL).
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001). The acquirer is the course instructor; the developer is A.~Student; the department IT office will operate and support it.
+\subsection{Document overview}
+This plan states how LabLend is developed: process, methods, standards, schedule and resources. It has no handling restrictions.
+\subsection{Relationship to other plans}
+The Software Test Plan (LL-STP-001) details the qualification testing planned in 5.9. There are no other plans.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item MIL-STD-498, \emph{Software Development and Documentation}, 5 December 1994.
+  \item LL-OCD-001, \emph{LabLend Operational Concept Description}, version 1.0.
+  \item P.~Kruchten, \emph{The Rational Unified Process: An Introduction}, 3rd ed., Addison-Wesley, 2003.
+  \item Google Java Style Guide, as published on 2026-11-01.
+\end{itemize}
+
+% =====================================================================
+\section{Overview of required work}
+\begin{enumerate}[label=(\alph*), nosep]
+  \item The system and software requirements are in the OCD and SRS; the essential changes CH-01 to CH-04 must be delivered, CH-05 should be.
+  \item The documentation is a tailored subset of MIL-STD-498, given in table~\ref{tab:tailoring}.
+  \item The project covers the whole development of version 1.0, from concept to hand-over to the IT office.
+  \item There is no acquisition: the work is a course project.
+  \item The work runs from 2026-11-30 to 2027-02-05, for one developer at about 12 hours a week.
+  \item The department requires Java with Spring Boot and permissive licences (SRS-CON-01, 02).
+\end{enumerate}
+
+\begin{xltabular}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+  \caption{Tailoring of the MIL-STD-498 data items.}\label{tab:tailoring}\\
+  \toprule
+  Data item & DID & Decision & Rationale \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Data item & DID & Decision & Rationale \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  SDP & DI-IPSC-81427 & Produced & This plan. \\
+  OCD & DI-IPSC-81430 & Produced & Holds the Vision of the Unified Process. \\
+  SRS & DI-IPSC-81433 & Produced & Use cases and requirements of the only CSCI. \\
+  SDD & DI-IPSC-81435 & Produced & Design, interfaces and database of the CSCI. \\
+  IDD & DI-IPSC-81436 & Merged into SDD & Four interfaces: SDD 4.3 holds them. \\
+  DBDD & DI-IPSC-81437 & Merged into SDD & One schema: SDD 3 and 5 hold it. \\
+  STP & DI-IPSC-81438 & Produced & Plans the qualification tests. \\
+  STD & DI-IPSC-81439 & Produced & Test cases derived from the use cases. \\
+  STR & DI-IPSC-81440 & Produced & One per iteration, from the CI results. \\
+  SVD & DI-IPSC-81442 & Produced & One per released tag. \\
+  SSS, SSDD, IRS & & Omitted & One CSCI: system requirements and design coincide with SRS and SDD. \\
+  SPS & DI-IPSC-81441 & Omitted & The product is the tagged repository; build steps are in the SVD. \\
+  SIP, STrP & & Omitted & One installation; the hand-over to the IT office is planned in 5.13. \\
+  SUM & DI-IPSC-81443 & Omitted & On-screen help replaces it; revisit if the acquirer asks. \\
+  Manuals & & Omitted & SCOM, SIOM, COM, CPM, FSM: no computer centre, batch input, special hardware or firmware. \\
+\end{xltabular}
+
+% =====================================================================
+\section{Plans for performing general software development activities}
+\subsection{Software development process}
+LabLend follows the Unified Process: four phases, each closed by a milestone review with the acquirer, and short iterations inside each phase. Each iteration is a build in the sense of MIL-STD-498: it ends with a tagged release, a Software Test Report and a Software Version Description. Iterations are ordered by risk (5.19.1): the riskiest use cases are built first.
+
+\begin{xltabular}{\linewidth}{@{}l l l X X@{}}
+  \caption{Iterations, their objectives and exit criteria.}\label{tab:iterations}\\
+  \toprule
+  Iteration & Phase & Weeks & Objective & Exit criterion \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Iteration & Phase & Weeks & Objective & Exit criterion \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  I1 & Inception & 1 & Scope, use case names, risk list & Lifecycle Objectives: OCD 1.0 approved \\
+  E1 & Elaboration & 2--3 & UC-02 end to end, with concurrency (RK-01) & v0.1.0; TC-LOAN-03 passes \\
+  E2 & Elaboration & 4 & Login via SSO; architecture fixed & Lifecycle Architecture: SRS 0.2, SDD 0.2; v0.2.0 \\
+  C1 & Construction & 5--6 & UC-03 to UC-05, time-driven transitions & v0.3.0; QT-LOAN, QT-TIME run \\
+  C2 & Construction & 7 & Reminders, suspensions, catalogue upkeep & v0.4.0 \\
+  C3 & Construction & 8 & Performance, security hardening & Initial Operational Capability: v0.5.0 on lab-vm \\
+  T1 & Transition & 9--10 & Technician trial, fixes, hand-over & Product Release: v1.0.0 \\
+\end{xltabular}
+
+The Unified Process artifacts map onto the data items as follows: Vision to OCD; use case model, supplementary specification and glossary to SRS; software architecture document and design model to SDD; test plan to STP; test cases to STD; test results to STR; release notes to SVD; iteration plans and risk list to this plan.
+
+\subsection{General plans for software development}
+\subsubsection{Software development methods}
+Requirements: use case modelling (UML use case diagrams, fully dressed use cases, activity diagrams, state machines). Design: UML component, deployment, sequence and class diagrams; Architecture Decision Records. Implementation: test-first for the loans unit. Tools: IntelliJ IDEA, Gradle, git, GitHub Issues and Actions, \LaTeX{} with TikZ for the documents.
+
+\subsubsection{Standards for software products}
+Diagrams follow UML 2.5; use cases follow Cockburn's fully dressed format; identifiers follow the scheme of SRS section 3. For Java code:
+\begin{enumerate}[label=(\alph*), nosep]
+  \item Format: Google Java Style, enforced by the formatter in CI.
+  \item Header comments: one Javadoc per public class stating its unit and responsibility.
+  \item Other comments: only where the code cannot say why.
+  \item Naming: Google Java Style; tests named after the case they check.
+  \item Restricted constructs: no field injection, no \texttt{null} returned from public methods.
+  \item Complexity: methods under 40 lines and cyclomatic complexity under 10, checked by Checkstyle.
+\end{enumerate}
+
+\subsubsection{Reusable software products}
+\paragraph{Incorporating reusable software products}
+Candidates are evaluated on licence, maintenance activity and fit with the IT office's stack. Selected: Spring Boot, Spring Security, Thymeleaf, Flyway, Testcontainers. Drawback: Spring's start-up time, irrelevant here.
+\paragraph{Developing reusable software products}
+\notapplicable
+
+\subsubsection{Handling of critical requirements}
+\paragraph{Safety assurance}
+\notapplicable[LabLend has no safety requirements (SRS 3.7).]
+\paragraph{Security assurance}
+SRS-SEC-02 and 03 are critical. Every endpoint has an authorisation test (QT-SEC); dependencies are scanned in CI.
+\paragraph{Privacy assurance}
+Personal data is limited by SRS-SEC-05 and deleted by SRS-DATA-01; test data is synthetic.
+\paragraph{Assurance of other critical requirements}
+SRS-LOAN-08 is critical; DD-03 enforces it in the database and TC-LOAN-03 tests it under concurrency.
+
+\subsubsection{Computer hardware resource utilization}
+The budget is in SDD 4.1.5; it is measured by the load test in C3.
+
+\subsubsection{Recording rationale}
+A key decision is one that affects more than one unit or an external interface. Its rationale is recorded as a decision record in SDD section 3.
+
+\subsubsection{Access for acquirer review}
+The acquirer has read access to the repository and the issue tracker, and receives the documents as PDF at each milestone.
+
+% =====================================================================
+\section{Plans for performing detailed software development activities}
+\subsection{Project planning and oversight}
+\subsubsection{Software development planning}
+This plan is updated at each milestone.
+\subsubsection{CSCI test planning}
+In the STP, written in E2.
+\subsubsection{System test planning}
+\notapplicable[With one CSCI, system testing coincides with CSCI qualification testing.]
+\subsubsection{Software installation planning}
+In 5.12.4.
+\subsubsection{Software transition planning}
+In 5.13.
+\subsubsection{Following and updating plans}
+Progress is reviewed at the end of each iteration against table~\ref{tab:iterations}; management reviews happen at the milestones (5.18).
+
+\subsection{Establishing a software development environment}
+\subsubsection{Software engineering environment}
+A personal laptop with Java 21, Gradle, IntelliJ IDEA and Docker.
+\subsubsection{Software test environment}
+JUnit 5, Testcontainers with PostgreSQL 16, Keycloak as stand-in for the university SSO, Mailpit as stand-in for the mail relay. Described in STP section 3.
+\subsubsection{Software development library}
+The git repository \texttt{lablend}. \texttt{main} is protected: changes arrive through pull requests that pass CI.
+\subsubsection{Software development files}
+For each unit: its package, its tests, and the issues that changed it.
+\subsubsection{Non-deliverable software}
+Load-test scripts (Gatling) and data generators, kept in \texttt{tools/}.
+
+\subsection{System requirements analysis}
+\subsubsection{Analysis of user input}
+Two interviews with the technicians and a reading of the paper logbook, in I1.
+\subsubsection{Operational concept}
+Recorded in the OCD.
+\subsubsection{System requirements}
+\notapplicable[With one CSCI the SRS states them.]
+
+\subsection{System design}
+\subsubsection{System-wide design decisions}
+\notapplicable[One CSCI: see SDD section 3.]
+\subsubsection{System architectural design}
+\notapplicable[One CSCI: see SDD section 4.]
+
+\subsection{Software requirements analysis}
+Use cases are named in Inception, the architecturally significant ones (UC-02, UC-03) written in full in Elaboration, the rest in Construction before they are built.
+
+\subsection{Software design}
+\subsubsection{CSCI-wide design decisions}
+Recorded as decision records in SDD section 3 when taken.
+\subsubsection{CSCI architectural design}
+Fixed at the Lifecycle Architecture milestone and recorded in SDD section 4.
+\subsubsection{CSCI detailed design}
+Written per unit in the iteration that builds it, in SDD section 5.
+
+\subsection{Software implementation and unit testing}
+\subsubsection{Software implementation}
+In small pull requests, each linked to an issue.
+\subsubsection{Preparing for unit testing}
+Unit tests are written with the code; for LL-LOAN before it.
+\subsubsection{Performing unit testing}
+On every push, in CI.
+\subsubsection{Revision and retesting}
+A failing test blocks the merge.
+\subsubsection{Analyzing and recording unit test results}
+CI keeps the JUnit reports of every run for 90 days.
+
+\subsection{Unit integration and testing}
+\subsubsection{Preparing for unit integration and testing}
+Integration tests start the application against Testcontainers.
+\subsubsection{Performing unit integration and testing}
+On every pull request.
+\subsubsection{Revision and retesting}
+As in 5.7.4.
+\subsubsection{Analyzing and recording unit integration and test results}
+As in 5.7.5.
+
+\subsection{CSCI qualification testing}
+\subsubsection{Independence in CSCI qualification testing}
+A student from another project team runs the STD procedures at the end of C1 and C3; the developer runs them otherwise.
+\subsubsection{Testing on the target computer system}
+From C3, qualification runs on lab-vm; before, on the CI runner (difference recorded in the STR).
+\subsubsection{Preparing for CSCI qualification testing}
+STP in E2, STD per iteration.
+\subsubsection{Dry run of CSCI qualification testing}
+The developer runs every procedure once before the independent run.
+\subsubsection{Performing CSCI qualification testing}
+At the end of each Construction iteration.
+\subsubsection{Revision and retesting}
+Failures become defects (5.17); the failed test cases and their neighbours are rerun.
+\subsubsection{Analyzing and recording CSCI qualification test results}
+In one STR per iteration.
+
+\subsection{CSCI/HWCI integration and testing}
+\subsubsection{Preparing for CSCI/HWCI integration and testing}
+\notapplicable[LabLend has no hardware configuration items.]
+\subsubsection{Performing CSCI/HWCI integration and testing}
+\notapplicable
+\subsubsection{Revision and retesting}
+\notapplicable
+\subsubsection{Analyzing and recording CSCI/HWCI integration and test results}
+\notapplicable
+
+\subsection{System qualification testing}
+\subsubsection{Independence in system qualification testing}
+\notapplicable[One CSCI: system qualification coincides with CSCI qualification (5.9).]
+\subsubsection{Testing on the target computer system}
+\notapplicable
+\subsubsection{Preparing for system qualification testing}
+\notapplicable
+\subsubsection{Dry run of system qualification testing}
+\notapplicable
+\subsubsection{Performing system qualification testing}
+\notapplicable
+\subsubsection{Revision and retesting}
+\notapplicable
+\subsubsection{Analyzing and recording system qualification test results}
+\notapplicable
+
+\subsection{Preparing for software use}
+\subsubsection{Preparing the executable software}
+CI builds the container image from each tag.
+\subsubsection{Preparing version descriptions for user sites}
+One SVD per tag.
+\subsubsection{Preparing user manuals}
+\notapplicable[The SUM is omitted (section 3).]
+\subsubsection{Installation at user sites}
+The developer installs v0.5.0 on lab-vm with the IT office in C3, following SVD 3.6.
+
+\subsection{Preparing for software transition}
+\subsubsection{Preparing the executable software}
+The v1.0.0 image.
+\subsubsection{Preparing source files}
+The repository at tag v1.0.0.
+\subsubsection{Preparing version descriptions for the support site}
+The SVD of v1.0.0.
+\subsubsection{Preparing the ``as built'' CSCI design and other software support information}
+SDD version 1.0, updated to the code of v1.0.0.
+\subsubsection{Updating the system design description}
+\notapplicable[No system design description is produced.]
+\subsubsection{Preparing support manuals}
+A one-page operations note for the IT office, appended to the SVD.
+\subsubsection{Transition to the designated support site}
+Hand-over meeting with the IT office in week 10.
+
+\subsection{Software configuration management}
+\subsubsection{Configuration identification}
+Controlled items: source code, migrations, documents, the CI configuration. Releases are tagged \texttt{vMAJOR.MINOR.PATCH}; documents carry the identifiers \texttt{LL-<DID>-<nnn>}.
+\subsubsection{Configuration control}
+Every change goes through an issue and a pull request into \texttt{main}.
+\subsubsection{Configuration status accounting}
+Milestones and labels in the issue tracker; the SVD lists the changes of each release.
+\subsubsection{Configuration audits}
+At each milestone: the tag builds from a clean clone, and the documents match it.
+\subsubsection{Packaging, storage, handling, and delivery}
+Images in the department registry; documents as PDF attached to the release.
+
+\subsection{Software product evaluation}
+\subsubsection{In-process and final software product evaluations}
+Each document is checked against its DID outline before a milestone.
+\subsubsection{Software product evaluation records, including items to be recorded}
+One issue per evaluation: product, version, findings, actions.
+\subsubsection{Independence in software product evaluation}
+The SRS is also reviewed by a student of another team at Lifecycle Architecture.
+
+\subsection{Software quality assurance}
+\subsubsection{Software quality assurance evaluations}
+At the end of each iteration, a checklist: plan followed, tests green, documents updated.
+\subsubsection{Software quality assurance records, including items to be recorded}
+The checklist is stored with the iteration's milestone.
+\subsubsection{Independence in software quality assurance}
+Limited: one developer. The acquirer's milestone reviews provide the independent check.
+
+\subsection{Corrective action}
+\subsubsection{Problem/change reports}
+Issues labelled \emph{defect} or \emph{change}, from a template with: originator, affected element, date, category, priority, description, analysis, resolution, version corrected.
+\subsubsection{Corrective action system}
+A defect is closed only by a commit that references it and a test that fails without the fix.
+
+\subsection{Joint technical and management reviews}
+\subsubsection{Joint technical reviews}
+At Lifecycle Architecture (SRS 0.2, SDD 0.2) and Initial Operational Capability (demonstration on lab-vm).
+\subsubsection{Joint management reviews}
+At each of the four milestones: progress, risks, next phase.
+
+\subsection{Other software development activities}
+\subsubsection{Risk management}
+The risk register is reviewed at the end of each iteration; the next iteration attacks the highest exposure.
+
+\begin{xltabular}{\linewidth}{@{}l X c c X@{}}
+  \caption{Risk register (probability and impact: L, M, H).}\\
+  \toprule
+  Risk & Description & Prob. & Impact & Strategy and trigger \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Risk & Description & Prob. & Impact & Strategy and trigger \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{RK-01} & Simultaneous requests double-book an item & H & H & Build UC-02 with a concurrency test in E1 (DD-03). Closed in E1. \\
+  \idref{RK-02} & SSO test tenant late & M & H & Keycloak stand-in from E1. Closed: tenant received in E2. \\
+  \idref{RK-03} & Time-driven transitions wrong across time zones or DST & M & M & Injected clock; tests on DST dates. Trigger: any time-related defect. \\
+  \idref{RK-04} & Scope too large for ten weeks & H & M & CH-06, CH-07 deferred; cut at IOC if C2 slips. \\
+  \idref{RK-05} & Mail relay rejects bursts of reminders & L & M & Outbox with rate limit (DD-05). \\
+  \idref{RK-06} & Developer unavailable during exams & M & H & Exam weeks planned light; T1 has a spare week. \\
+\end{xltabular}
+
+\subsubsection{Software management indicators}
+Use cases completed per iteration, open defects by priority, qualification pass rate, requirements covered by a passing test.
+\subsubsection{Security and privacy}
+No real personal data on development machines; secrets only in the CI secret store.
+\subsubsection{Subcontractor management}
+\notapplicable
+\subsubsection[Interface with software IV\&V agents]{Interface with software independent verification and validation (IV\&V) agents}
+\notapplicable
+\subsubsection{Coordination with associate developers}
+\notapplicable
+\subsubsection{Improvement of project processes}
+A short retrospective ends each iteration; one change is adopted for the next.
+\subsubsection{Other activities not covered elsewhere in the plan}
+\notapplicable
+
+% =====================================================================
+\section{Schedules and activity network}
+Week 1 starts on 2026-11-30. Figure~\ref{fig:gantt} gives the schedule; figure~\ref{fig:network} the dependencies, with the critical path in bold.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{ganttchart}[vgrid, hgrid, x unit=8mm, y unit title=5mm, y unit chart=5mm,
+      title height=1, bar height=0.55, group height=0.3, milestone height=0.6]{1}{10}
+    \gantttitle{Week}{10} \\
+    \gantttitlelist{1,...,10}{1} \\
+    \ganttgroup{Inception}{1}{1} \\
+    \ganttbar{I1}{1}{1} \\
+    \ganttmilestone{Lifecycle Objectives}{1} \\
+    \ganttgroup{Elaboration}{2}{4} \\
+    \ganttbar{E1}{2}{3} \\
+    \ganttbar{E2}{4}{4} \\
+    \ganttmilestone{Lifecycle Architecture}{4} \\
+    \ganttgroup{Construction}{5}{8} \\
+    \ganttbar{C1}{5}{6} \\
+    \ganttbar{C2}{7}{7} \\
+    \ganttbar{C3}{8}{8} \\
+    \ganttmilestone{Initial Operational Capability}{8} \\
+    \ganttgroup{Transition}{9}{10} \\
+    \ganttbar{T1}{9}{10} \\
+    \ganttmilestone{Product Release}{10}
+  \end{ganttchart}
+  \caption{Schedule by phase, iteration and milestone.}
+  \label{fig:gantt}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml, node distance=6mm and 7mm]
+    \node[uml action] (i1) {I1\\scope};
+    \node[uml action, right=of i1, line width=1.2pt] (e1) {E1\\UC-02, RK-01};
+    \node[uml action, right=of e1, line width=1.2pt] (e2) {E2\\SSO, architecture};
+    \node[uml action, right=of e2, line width=1.2pt] (c1) {C1\\lifecycle};
+    \node[uml action, below=of c1, line width=1.2pt] (c2) {C2\\reminders};
+    \node[uml action, left=of c2, line width=1.2pt] (c3) {C3\\on lab-vm};
+    \node[uml action, left=of c3, line width=1.2pt] (t1) {T1\\trial, hand-over};
+    \node[uml action, below=of c3] (vm) {VM from\\IT office};
+    \draw[->, line width=1.2pt] (i1) -- (e1);
+    \draw[->, line width=1.2pt] (e1) -- (e2);
+    \draw[->, line width=1.2pt] (e2) -- (c1);
+    \draw[->, line width=1.2pt] (c1) -- (c2);
+    \draw[->, line width=1.2pt] (c2) -- (c3);
+    \draw[->, line width=1.2pt] (c3) -- (t1);
+    \draw[->] (vm) -- (c3);
+  \end{tikzpicture}
+  \caption{Activity network; the critical path is drawn bold.}
+  \label{fig:network}
+\end{figure}
+
+% =====================================================================
+\section{Project organization and resources}
+\subsection{Project organization}
+\begin{description}[nosep]
+  \item[Acquirer] The course instructor: approves the milestones and this plan.
+  \item[Developer] A.~Student: all development activities.
+  \item[Support agency] The department IT office: provides lab-vm and the SSO tenant, receives LabLend at hand-over.
+  \item[Independent tester] A student of another project team: runs the qualification procedures (5.9.1).
+\end{description}
+\subsection{Project resources}
+\begin{enumerate}[label=(\alph*), nosep]
+  \item Personnel: one developer, about 12 hours a week, all responsibilities; the independent tester, about 3 hours in C1 and C3.
+  \item Facilities: the developer's laptop; the laboratory for the technician trial in T1.
+  \item Furnished by the acquirer and the IT office: the SSO test tenant by week 4, lab-vm by week 8.
+  \item Other: none.
+\end{enumerate}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[CI] Continuous integration.
+  \item[DST] Daylight saving time.
+  \item[IOC] Initial Operational Capability.
+  \item[UP] Unified Process.
+\end{description}
+
+\end{document}

@@ -1,0 +1,216 @@
+% Example Operational Concept Description for LabLend, a fictional system.
+% It shows the form of a filled OCD; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-OCD-001}
+\docversion{1.0}
+\docdate{2026-12-04}
+\doctitle{Operational Concept Description}
+\docshort{OCD}
+\didnumber{DI-IPSC-81430}
+\systemname{LabLend}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{0.1}{2026-12-01}{Draft for the Inception review}{A.~Student}
+  \change{1.0}{2026-12-04}{Lifecycle Objectives milestone: priorities agreed with the instructor}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+\section{Scope}
+\subsection{Identification}
+This document applies to LabLend, version 1.0, the equipment loan service of the electronics teaching laboratory. Its software is a single CSCI, \emph{LabLend Server} (identifier LL).
+
+\subsection{System overview}
+LabLend lets students borrow measuring instruments, development boards and tools from the teaching laboratory, and lets the technicians who run the laboratory desk approve, hand over and take back that equipment. It replaces a paper logbook. The sponsor and acquirer is the course instructor, the users are the students and technicians of the laboratory, and the developer is A.~Student. The department's IT office will operate and support the system on a virtual machine of the department network.
+
+\subsection{Document overview}
+This document describes the current loan process, the changes LabLend makes to it, and how the laboratory will work once LabLend is in place. It contains no personal data and has no handling restrictions.
+
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item MIL-STD-498, \emph{Software Development and Documentation}, 5 December 1994.
+  \item LL-SDP-001, \emph{LabLend Software Development Plan}, version 1.1.
+  \item LL-SRS-001, \emph{LabLend Software Requirements Specification}, version 0.3.
+\end{itemize}
+
+\section{Current system or situation}
+\subsection{Background, objectives, and scope}
+The laboratory owns about 180 items, from oscilloscopes to soldering stations. Students borrow them for projects that last a few days to two weeks. The process aims to keep every item in use while knowing at all times who holds it.
+
+\subsection{Operational policies and constraints}
+A student may hold at most three items at a time. A loan lasts at most fourteen days. Items are collected and returned at the laboratory desk, which is staffed on weekdays from 09:00 to 17:00.
+
+\subsection{Description of current system or situation}
+The current system is a paper logbook kept at the desk and a shared spreadsheet listing the items. A student asks at the desk; the technician on duty checks the logbook by hand, writes the loan and hands the item over. Nobody is reminded of due dates. Returns are crossed out in the logbook, and the spreadsheet is updated when someone remembers.
+
+Over the autumn term the technicians counted 41 loans returned late out of 336 (12\%), and three items that could not be found at the end-of-term inventory.
+
+\subsection{Users or involved personnel}
+About 400 students per year, three technicians who share the desk, and one laboratory manager who owns the inventory and settles disputes.
+
+\subsection{Support concept}
+The logbook and spreadsheet need no support beyond the technicians themselves.
+
+\section{Justification for and nature of changes}
+\subsection{Justification for change}
+The allowance of three items cannot be checked reliably on paper, because a student's loans are scattered across the pages. Late returns go unnoticed until another student asks for the item. Students cannot see what is available without coming to the desk.
+
+\subsection{Description of needed changes}
+\begin{description}[nosep, font=\ttfamily\bfseries]
+  \item[CH-01] An online catalogue showing whether each item is available.
+  \item[CH-02] Online loan requests, checked against the allowance and the maximum period.
+  \item[CH-03] Approval, hand-over and return recorded by the technicians in the system.
+  \item[CH-04] Automatic reminders before the due date and while a loan is overdue.
+  \item[CH-05] Automatic suspension of students who return late repeatedly.
+  \item[CH-06] A waiting list for items that are on loan.
+  \item[CH-07] Usage statistics for planning purchases.
+\end{description}
+
+\subsection{Priorities among the changes}
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Changes and their priority.}\\
+  \toprule
+  Change & Description & Priority \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Change & Description & Priority \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{CH-01} & Online catalogue with availability & Essential \\
+  \idref{CH-02} & Online requests within allowance & Essential \\
+  \idref{CH-03} & Approval, hand-over, return & Essential \\
+  \idref{CH-04} & Reminders & Essential \\
+  \idref{CH-05} & Automatic suspension & Desirable (1) \\
+  \idref{CH-06} & Waiting list & Optional (1) \\
+  \idref{CH-07} & Usage statistics & Optional (2) \\
+\end{xltabular}
+
+\subsection{Changes considered but not included}
+\begin{itemize}[nosep]
+  \item Barcode scanning at the desk: it needs hardware the laboratory does not own.
+  \item A mobile application: the web pages work on phones, which covers the need.
+  \item Fines for late returns: the department has no means to collect them.
+  \item Synchronisation with the university inventory system: it offers no interface.
+\end{itemize}
+
+\subsection{Assumptions and constraints}
+The university single sign-on service provides a test tenant during development. The department IT office provides a virtual machine by the start of Construction.
+
+\section{Concept for a new or modified system}
+\subsection{Background, objectives, and scope}
+LabLend keeps the paper process's rules but enforces them in software, and moves requests and reminders online. Collection and return still happen at the desk.
+
+\subsection{Operational policies and constraints}
+The policies of section 3.2 are unchanged. In addition, an approved loan not collected within 48 hours expires, and a student with three late returns in a year is suspended for 30 days.
+
+\subsection{Description of the new or modified system}
+LabLend is a web application reached through the browser. It authenticates users through the university single sign-on service and sends email through the department's mail relay. It has no other external interfaces.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml component, minimum width=34mm, minimum height=14mm] (ll) at (0, 0) {\stereotype{system}\\\textbf{LabLend}};
+    \node[uml actor=Student] (st) at (-5, 1.2) {};
+    \node[uml actor=Technician] (te) at (-5, -1.4) {};
+    \node[uml actor=Lab Manager] (lm) at (0, -3.2) {};
+    \node[uml component] (sso) at (5, 1.2) {\stereotype{external}\\University SSO};
+    \node[uml component] (mail) at (5, -1.4) {\stereotype{external}\\Mail relay};
+    \draw (st) -- node[uml label, above, sloped] {browser} (ll);
+    \draw (te) -- node[uml label, below, sloped] {browser} (ll);
+    \draw (lm) -- (ll);
+    \draw[uml dependency] (ll) -- node[uml label, above, sloped] {login} (sso);
+    \draw[uml dependency] (ll) -- node[uml label, below, sloped] {email} (mail);
+  \end{tikzpicture}
+  \caption{Context of LabLend.}
+  \label{fig:context}
+\end{figure}
+
+\subsection{Users/affected personnel}
+Students request, cancel and follow their loans. Technicians decide requests, hand items over, record returns and keep the catalogue. The laboratory manager lifts suspensions and reads the statistics.
+
+\subsection{Support concept}
+The department IT office runs the virtual machine, applies updates and restores from backup. The developer fixes defects until the end of the course, after which the IT office receives the source code and the documentation.
+
+\section{Operational scenarios}
+Figure~\ref{fig:scenario} shows the normal life of a loan; it passes through use cases UC-02, UC-03, UC-04 and UC-05 of the SRS. Two variants leave it early: a rejected request, and an approved loan not collected within 48 hours.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \umllane{0}{4.4}{0}{-10.8}{Student}
+    \umllane{4.4}{8.8}{0}{-10.8}{Technician}
+    \umllane{8.8}{13.2}{0}{-10.8}{LabLend}
+    \node[uml initial] (start) at (2.2, -1.0) {};
+    \node[uml action] (req) at (2.2, -2.0) {Request item};
+    \node[uml action] (check) at (11.0, -2.0) {Check eligibility,\\record request};
+    \node[uml action] (review) at (6.6, -3.4) {Review request};
+    \node[uml decision] (dec) at (6.6, -4.6) {};
+    \node[uml action] (notr) at (10.6, -4.6) {Notify rejection};
+    \node[uml flow final] (endr) at (12.7, -4.6) {};
+    \node[uml action] (nota) at (11.0, -5.9) {Notify approval};
+    \node[uml action] (coll) at (2.2, -7.0) {Collect at desk};
+    \node[uml action] (hand) at (6.6, -8.0) {Hand over};
+    \node[uml action] (ret) at (2.2, -9.0) {Return item};
+    \node[uml action] (rec) at (6.6, -10.0) {Record return};
+    \node[uml final] (end) at (11.0, -10.0) {};
+    \draw[->] (start) -- (req);
+    \draw[->] (req) -- (check);
+    \draw[->] (check) |- (review);
+    \draw[->] (review) -- (dec);
+    \draw[->] (dec) -- node[uml guard, above] {[reject]} (notr);
+    \draw[->] (notr) -- (endr);
+    \draw[->] (dec) |- node[uml guard, pos=0.3, left] {[approve]} (nota);
+    \draw[->] (nota) |- (coll);
+    \draw[->] (coll) |- (hand);
+    \draw[->] (hand) |- (ret);
+    \draw[->] (ret) |- (rec);
+    \draw[->] (rec) -- (end);
+  \end{tikzpicture}
+  \caption{Operational scenario: the life of a loan.}
+  \label{fig:scenario}
+\end{figure}
+
+\section{Summary of impacts}
+\subsection{Operational impacts}
+Students no longer queue at the desk to ask what is available. Technicians spend desk time on hand-overs and returns rather than on searching the logbook.
+
+\subsection{Organizational impacts}
+Technicians need a one-hour introduction to the new screens. No positions change.
+
+\subsection{Impacts during development}
+The technicians take part in two short reviews, at the end of Elaboration and before release. The paper logbook stays in use until release, then is kept for one term as a fallback.
+
+\section{Analysis of the proposed system}
+\subsection{Summary of advantages}
+The allowance is enforced on every request, which answers the first deficiency of 4.1. Reminders target the 12\% of late returns. The catalogue is visible from anywhere.
+
+\subsection{Summary of disadvantages/limitations}
+LabLend depends on the single sign-on service: when it is down, nobody can log in. Collection and return still need a technician at the desk.
+
+\subsection{Alternatives and trade-offs considered}
+A shared calendar per item was considered and rejected: it cannot enforce the allowance and gives no reminders. A commercial asset-tracking product was rejected for its yearly licence cost.
+
+\section{Notes}
+\begin{description}[nosep]
+  \item[CSCI] Computer Software Configuration Item.
+  \item[Item] A piece of equipment that can be lent.
+  \item[Allowance] The maximum number of loans a student may hold at once.
+  \item[SSO] Single sign-on.
+\end{description}
+
+\end{document}

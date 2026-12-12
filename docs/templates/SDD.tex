@@ -1,0 +1,223 @@
+% Software Design Description -- DI-IPSC-81435 (MIL-STD-498).
+% Outline verified against the DID text. The Interface Design Description
+% (DI-IPSC-81436) and Database Design Description (DI-IPSC-81437) are
+% merged here, as the SDD DID allows (sections 3, 4.3 and 5).
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage[guidance]{mil498}
+
+\docnumber{\todo{PRJ-SDD-001}}
+\docversion{\todo{0.1}}
+\docdate{\todo{YYYY-MM-DD}}
+\doctitle{Software Design Description}
+\docshort{SDD}
+\didnumber{DI-IPSC-81435}
+\systemname{\todo{System}}
+\csciname{\todo{CSCI name (ID)}}
+\contract{\todo{Course, academic year}}
+\preparedfor{\todo{Acquirer}}
+\preparedby{\todo{Developer}}
+\releaseauthority{\todo{Developer}}
+\approvalauthority{\todo{Acquirer}}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{\todo{0.1}}{\todo{date}}{\todo{Initial draft}}{\todo{author}}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+\guidance{Full identification of the system and of the software this document applies to: identification numbers, titles, abbreviations, version and release numbers.}
+
+\subsection{System overview}
+\guidance{Purpose and general nature of the system and software; history of development, operation and maintenance; sponsor, acquirer, user, developer and support agencies; operating sites; other relevant documents.}
+
+\subsection{Document overview}
+\guidance{Purpose and contents of this document, and any security or privacy considerations for its use.}
+
+% =====================================================================
+\section{Referenced documents}
+\guidance{Number, title, revision and date of every document referenced here, and where to obtain those not publicly available.}
+
+% =====================================================================
+\section{CSCI-wide design decisions}
+\guidance{Decisions about the behaviour of the CSCI as seen by its users, ignoring its internals, and other decisions that shape the choice of software units. Cover as applicable: inputs, outputs and interfaces; behaviour in response to each input or condition, including response times, algorithms and handling of invalid input; how databases and files appear to the user; the approach to safety, security and privacy; other CSCI-wide choices such as flexibility, availability and maintainability. Decisions on critical requirements go in separate subparagraphs. If there are none, say so. Interface and database details may be referenced to an IDD or DBDD.}
+\convention{Write one decision record per decision, in the format of Michael Nygard's Architecture Decision Records extended with the ``alternatives considered'' section of Google design docs. Number them \texttt{DD-<nn>} and never reuse a number; a reversed decision stays, marked \emph{Superseded by DD-<nn>}. Database design decisions (schema strategy, transactions, constraints) go here too, since the DBDD is merged into this document.}
+
+\begin{decision}{DD-01}{\todo{Short noun phrase}}
+  \field{Status}{\todo{Proposed | Accepted | Deprecated | Superseded by DD-nn}}
+  \field{Context}{\todo{The forces at play, stated without judgement: requirements, constraints, risks.}}
+  \field{Decision}{\todo{We will \ldots}}
+  \field{Alternatives considered}{\begin{cellitems}
+    \item \todo{Alternative: why it was not chosen.}
+  \end{cellitems}}
+  \field{Consequences}{\todo{Every effect, positive and negative, including what becomes harder.}}
+  \field{Requirements}{\todo{SRS-AREA-nn}}
+\end{decision}
+
+% =====================================================================
+\section{CSCI architectural design}
+\guidance{Divided into the subparagraphs below. A design described once may be referenced elsewhere.}
+
+\subsection{CSCI components}
+\guidance{The DID lists items a to f for this paragraph; they are written here as subparagraphs, which the general instructions allow.}
+
+\subsubsection{Software units}
+\guidance{Identify every software unit of the CSCI with a project-unique identifier.}
+\convention{A software unit is a package or component of the code. Use identifiers such as \texttt{PRJ-LOAN} and list each unit with its source directory.}
+
+\subsubsection{Static relationships}
+\guidance{The static relationships among the units, such as ``consists of''. Several views may be given, depending on the design method (for example classes, modules, processes).}
+\convention{Give a UML component diagram with the provided and required interfaces, and a package diagram if the packages do not map one to one onto components.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml component] (c1) at (0, 0) {\stereotype{component}\\\textbf{\todo{PRJ-UNIT-A}}};
+    \node[uml component] (c2) at (6.4, 0) {\stereotype{component}\\\textbf{\todo{PRJ-UNIT-B}}};
+    \node[uml interface=\todo{Interface}] (if) at (4.0, 0) {};
+    \draw (c2) -- (if);
+    \draw[uml dependency] (c1) -- (if);
+  \end{tikzpicture}
+  \caption{Component diagram of \todo{CSCI}.}
+\end{figure}
+
+\subsubsection{Purpose and allocated requirements}
+\guidance{The purpose of each unit and the CSCI requirements and CSCI-wide design decisions allocated to it. The allocation may be given in section~\ref{sec:sdd-trace} instead.}
+
+\subsubsection{Development status}
+\guidance{For each unit: new development, existing software reused as is, reengineered, developed for reuse, or planned for a later build. For existing software give name, version, documentation and where it is kept.}
+
+\subsubsection{Planned use of computer hardware resources}
+\guidance{For each resource (processor, memory, input/output, storage, communications): the requirements or system-level allocations it satisfies, the assumptions behind the figures, special considerations, units of measure and the level at which it is measured.}
+\convention{A UML deployment diagram shows where each unit runs.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml artifact] (art) at (0, 0) {\stereotype{artifact}\\\todo{deployable file}};
+    % A container fitted around other nodes goes behind them.
+    \begin{scope}[on background layer]
+      \node[uml node, fit={(art) ([yshift=5mm]art.north)}, inner sep=3mm,
+            label={[uml label, anchor=north]north:\stereotype{device}\ \textbf{\todo{host}}}] (host) {};
+    \end{scope}
+    \node[uml node] (db) at (5.6, 0) {\stereotype{device}\\\textbf{\todo{database host}}};
+    \draw (host) -- node[uml label, above] {\todo{protocol}} (db);
+  \end{tikzpicture}
+  \caption{Deployment diagram of \todo{CSCI}.}
+\end{figure}
+
+\subsubsection{Program library}
+\guidance{The program library (repository, directory, package registry) holding the implementation of each unit.}
+
+\subsection{Concept of execution}
+\guidance{How the units interact at run time: flow of control and data, dynamic sequencing, state transition diagrams, timing diagrams, priorities, interrupt and exception handling, concurrency, dynamic creation and deletion of objects.}
+\convention{One UML sequence diagram per architecturally significant use case (the use case realisation). Reference the domain state machines of the SRS rather than redrawing them.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{sequencediagram}
+    \newthread{a}{:\todo{Caller}}
+    \newinst[1.5]{b}{:\todo{Unit A}}
+    \newinst[1.5]{c}{:\todo{Unit B}}
+    \begin{call}{a}{\todo{request()}}{b}{\todo{result}}
+      \begin{call}{b}{\todo{operation()}}{c}{\todo{value}}
+      \end{call}
+    \end{call}
+  \end{sequencediagram}
+  \caption{Realisation of \todo{UC-nn}.}
+\end{figure}
+
+\subsection{Interface design}
+\guidance{The interfaces among the units and between the CSCI and external entities. May be given in an Interface Design Description, in section~5, or elsewhere, and referenced here.}
+
+\subsubsection{Interface identification and diagrams}
+\guidance{For each interface: project-unique identifier; the interfacing entities by name, number, version and documentation; which entities have fixed interface characteristics and which are being developed or modified. One or more interface diagrams.}
+
+\subsubsection{\todo{IF-ID}: \todo{interface name}}
+\guidance{Identify the interface and its entities. The DID lists the topics below as applicable; data dictionaries and protocol standards may be referenced instead of restated.}
+\paragraph{Priority}
+\guidance{Priority assigned to the interface by the interfacing entities.}
+\paragraph{Type of interface}
+\guidance{For example real-time data transfer, storage and retrieval.}
+\paragraph{Data elements}
+\guidance{Per data element: identifiers and names, data type, size and format, units, range or enumeration, accuracy and precision, timing and business-rule constraints, security and privacy, sources and recipients.}
+\convention{For an HTTP interface, a table of endpoints (method, path, request body, responses, errors) covers this paragraph and the next.}
+\paragraph{Data element assemblies}
+\guidance{Records, messages, files, displays and reports: elements and structure, medium, visual characteristics, relationships, constraints, security and privacy, sources and recipients.}
+\paragraph{Communication methods}
+\guidance{Links and media, message formatting, flow control, transfer rate, routing and addressing, transmission services, safety, security and privacy (encryption, authentication, auditing).}
+\paragraph{Protocols}
+\guidance{Protocol layer and priority, packeting, legality checks and error recovery, synchronisation (connect, maintain, terminate), status reporting.}
+\paragraph{Other characteristics}
+\guidance{Physical compatibility of the interfacing entities, if any.}
+
+% =====================================================================
+\section{CSCI detailed design}
+\guidance{One subparagraph per software unit or group of units. Interface characteristics may be left to section~4 or an IDD, database units to a DBDD.}
+
+\subsection{\todo{PRJ-UNIT-A}: \todo{unit name}}
+\guidance{Identify the unit and describe it. The DID lists items a to f, written here as subparagraphs.}
+
+\subsubsection{Design decisions}
+\guidance{Design decisions for the unit not taken earlier, such as the algorithms used.}
+\subsubsection{Constraints, limitations and unusual features}
+\guidance{Constraints and limitations of the unit and anything unusual in its design.}
+\subsubsection{Programming language}
+\guidance{The language used, with the rationale, if it differs from the rest of the CSCI.}
+\subsubsection{Procedural commands}
+\guidance{If the unit contains procedural commands (database queries, user interface builder input, operating system commands, shell scripts), list them and reference the manuals that explain them.}
+\convention{List database migrations here, by file name.}
+\subsubsection{Data}
+\guidance{Inputs, outputs and other data elements and assemblies of the unit, using the topics of 4.3.x; local data separately. For a database unit, the database design.}
+\convention{Give the design class diagram of the unit (classes with operations and visibility) and, for persistent data, the tables with keys and constraints.}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[uml]
+    \node[uml class] (c1) at (0, 0) {\umlclass{\todo{Class}}{- \todo{field : Type}}{+ \todo{operation(arg : Type) : Type}}};
+    \node[uml class] (c2) at (6.2, 0) {\umlclass{\stereotype{interface}\\\todo{Port}}{}{+ \todo{operation() : Type}}};
+    \draw[uml realization] (c1) -- (c2);
+  \end{tikzpicture}
+  \caption{Design classes of \todo{PRJ-UNIT-A}.}
+\end{figure}
+
+\subsubsection{Logic}
+\guidance{Conditions on entry; conditions that pass control to other units; response and response time to each input; the sequence of operations and how it is controlled; exception and error handling.}
+\convention{An activity diagram for any operation with branches or loops worth showing.}
+
+% =====================================================================
+\section{Requirements traceability}
+\label{sec:sdd-trace}
+\guidance{Trace each software unit to the CSCI requirements allocated to it, and each CSCI requirement to the units it is allocated to.}
+
+\begin{xltabular}{\linewidth}{@{}l X@{}}
+  \caption{Allocation of requirements to software units.}\\
+  \toprule
+  Requirement & Software units \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Requirement & Software units \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \idref{SRS-AREA-01} & \todo{PRJ-UNIT-A} \\
+\end{xltabular}
+
+% =====================================================================
+\section{Notes}
+\guidance{Background, glossary and rationale; an alphabetical list of acronyms and abbreviations with their meanings; terms and definitions.}
+
+\appendix
+\section{Database schema}
+\guidance{Appendixes are lettered and referenced from the body where their data would normally appear.}
+\convention{The full schema, if section 5 only shows the part each unit owns.}
+
+\end{document}

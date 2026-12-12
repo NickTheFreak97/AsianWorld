@@ -1,0 +1,177 @@
+% mil498uml.sty -- TikZ styles for the UML 2.5 diagrams used in the documents.
+%
+% Every diagram is a tikzpicture with the `uml' style:
+%   \begin{tikzpicture}[uml] ... \end{tikzpicture}
+%
+% Use case    : uml actor=<name>, uml usecase, \umlsystem{name}{fit list},
+%               uml include, uml extend, uml generalization
+% Activity    : uml initial, uml final, uml flow final, uml action,
+%               uml decision, uml bar (fork/join), uml object,
+%               \umllane{x left}{x right}{y top}{y bottom}{name}
+% State       : uml initial, uml final, uml state, uml choice
+% Class       : uml class + \umlclass{name}{attributes}{operations},
+%               uml association, uml navigable, uml aggregation,
+%               uml composition, uml generalization, uml realization,
+%               uml dependency
+% Component   : uml component, uml interface=<name>, uml package=<name>
+% Deployment  : uml node, uml artifact. A node fitted around artifacts must
+%               be drawn in {scope}[on background layer], or it hides them.
+% Sequence    : pgf-umlsd (sequencediagram environment), loaded here
+% Plan        : pgfgantt (ganttchart environment), loaded here
+\NeedsTeXFormat{LaTeX2e}
+% Version 2026/11/28. No \ProvidesPackage, for the reason given in mil498.sty.
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart,
+  shapes.misc, fit, calc, backgrounds}
+\RequirePackage[underline=false]{pgf-umlsd}
+\RequirePackage{pgfgantt}
+
+% pgf-umlsd draws UML 1 lifeline heads (shadow, underlined name) and sets
+% its styles at the start of every diagram, so restyle them there.
+\g@addto@macro\sequencediagram{%
+  \footnotesize
+  \tikzset{inststyle/.style={rectangle, draw, anchor=west, fill=white,
+    minimum height=7mm, minimum width=16mm}}}
+
+\newcommand\stereotype[1]{\guillemotleft#1\guillemotright}
+\newcommand\umldepth{2.2mm}
+
+\tikzset{
+  uml/.style = {
+    font = \footnotesize,
+    line width = 0.5pt,
+    > = {Stealth[length=1.8mm, width=1.4mm]},
+    node distance = 8mm and 12mm,
+  },
+  uml label/.style = {font = \scriptsize, align = center, inner sep = 1.5pt},
+  uml guard/.style = {uml label, fill = white},
+  %
+  % ------------------------------------------------------------ use case
+  uml actor/.style = {
+    minimum width = 5mm, minimum height = 10mm, inner sep = 0pt,
+    label = {[uml label, font=\footnotesize]below:#1},
+    path picture = {
+      \draw ([yshift=-1.6mm]path picture bounding box.north) circle [radius=1.4mm];
+      \draw ([yshift=-3.0mm]path picture bounding box.north)
+         -- ([yshift=-6.6mm]path picture bounding box.north);
+      \draw ([xshift=-2.4mm, yshift=-4.2mm]path picture bounding box.north)
+         -- ([xshift=2.4mm, yshift=-4.2mm]path picture bounding box.north);
+      \draw ([xshift=-2.2mm]path picture bounding box.south)
+         -- ([yshift=-6.6mm]path picture bounding box.north)
+         -- ([xshift=2.2mm]path picture bounding box.south);
+    },
+  },
+  uml usecase/.style = {
+    draw, ellipse, align = center, fill = white,
+    minimum width = 24mm, minimum height = 8mm, inner sep = 1pt,
+  },
+  uml include/.style = {dashed, -{Straight Barb[length=1.8mm]}},
+  uml extend/.style = {dashed, -{Straight Barb[length=1.8mm]}},
+  %
+  % ------------------------------------------------- activity and state
+  uml initial/.style = {circle, fill, minimum size = 3mm, inner sep = 0pt},
+  uml final/.style = {
+    circle, draw, minimum size = 3.8mm, inner sep = 0pt,
+    path picture = {\fill (path picture bounding box.center) circle [radius=1.1mm];},
+  },
+  uml flow final/.style = {
+    circle, draw, minimum size = 3.8mm, inner sep = 0pt,
+    path picture = {
+      \draw (path picture bounding box.north west) -- (path picture bounding box.south east);
+      \draw (path picture bounding box.north east) -- (path picture bounding box.south west);
+    },
+  },
+  uml action/.style = {
+    draw, rounded rectangle, rounded rectangle arc length = 120, fill = white,
+    align = center, minimum height = 7mm, minimum width = 16mm, inner sep = 2.5pt,
+  },
+  uml decision/.style = {
+    draw, diamond, fill = white, minimum size = 5mm, inner sep = 0pt, aspect = 1,
+  },
+  uml bar/.style = {fill, minimum width = 18mm, minimum height = 1.4mm, inner sep = 0pt},
+  uml vbar/.style = {fill, minimum width = 1.4mm, minimum height = 12mm, inner sep = 0pt},
+  uml object/.style = {draw, fill = white, align = center, minimum height = 6mm, inner sep = 2.5pt},
+  uml state/.style = {
+    draw, rounded corners = 2.5pt, fill = white, align = center,
+    minimum width = 16mm, minimum height = 7mm, inner sep = 2pt,
+  },
+  uml choice/.style = {uml decision},
+  %
+  % --------------------------------------------------------------- class
+  uml class/.style = {
+    draw, fill = white, rectangle split, rectangle split parts = 3,
+    rectangle split part align = {center, left, left},
+    inner xsep = 3pt, inner ysep = 1.5pt, font = \footnotesize,
+  },
+  uml association/.style = {-},
+  uml navigable/.style = {-{Straight Barb[length=1.8mm]}},
+  uml aggregation/.style = {{Diamond[open, length=3mm, width=2mm]}-},
+  uml composition/.style = {{Diamond[length=3mm, width=2mm]}-},
+  uml generalization/.style = {-{Triangle[open, length=2.6mm, width=2.6mm]}},
+  uml realization/.style = {dashed, -{Triangle[open, length=2.6mm, width=2.6mm]}},
+  uml dependency/.style = {dashed, -{Straight Barb[length=1.8mm]}},
+  %
+  % ---------------------------------------------- component and package
+  uml component/.style = {
+    draw, fill = white, align = center, minimum width = 24mm, minimum height = 11mm,
+    inner xsep = 7mm, inner ysep = 2.5mm,
+    path picture = {
+      \draw ([xshift=-5mm, yshift=-1.4mm]path picture bounding box.north east)
+        rectangle ++(3.4mm, -3.8mm);
+      \draw[fill=white] ([xshift=-5.7mm, yshift=-2.1mm]path picture bounding box.north east)
+        rectangle ++(1.4mm, -0.8mm);
+      \draw[fill=white] ([xshift=-5.7mm, yshift=-3.5mm]path picture bounding box.north east)
+        rectangle ++(1.4mm, -0.8mm);
+    },
+  },
+  uml interface/.style = {
+    circle, draw, fill = white, minimum size = 2.6mm, inner sep = 0pt,
+    label = {[uml label]above:#1},
+  },
+  uml package/.style = {
+    draw, align = center, inner sep = 4mm,
+    label = {[draw, anchor=south west, inner sep=2pt, font=\scriptsize\bfseries,
+              minimum height=4mm]north west:#1},
+  },
+  %
+  % ---------------------------------------------------------- deployment
+  uml node/.style = {
+    draw, fill = white, align = center, inner sep = 3mm,
+    append after command = {\pgfextra{\let\uml@main\tikzlastnode
+      \draw[fill=white] (\uml@main.north west) -- ++(\umldepth,\umldepth)
+        -- ([shift={(\umldepth,\umldepth)}]\uml@main.north east)
+        -- ([shift={(\umldepth,\umldepth)}]\uml@main.south east)
+        -- (\uml@main.south east) -- (\uml@main.north east) -- cycle;
+      \draw (\uml@main.north east) -- ++(\umldepth,\umldepth);
+    }},
+  },
+  uml artifact/.style = {
+    draw, fill = white, align = center, inner xsep = 3mm, inner ysep = 2mm,
+    minimum height = 9mm,
+  },
+}
+
+% Class compartments: \umlclass{name}{attr \\ attr}{op() \\ op()}
+% An empty argument still draws its compartment, as UML allows.
+\newcommand\umlclass[3]{%
+  \begin{tabular}{@{}c@{}}#1\end{tabular}%
+  \nodepart{second}\begin{tabular}{@{}l@{}}#2\strut\end{tabular}%
+  \nodepart{third}\begin{tabular}{@{}l@{}}#3\strut\end{tabular}}
+
+% Swim lane: \umllane{x left}{x right}{y top}{y bottom}{name}
+% Draw lanes first, inside {scope}[on background layer] if nodes come first.
+\newcommand\umllane[5]{%
+  \draw (#1,#3) rectangle (#2,#4);
+  \draw (#1,#3) rectangle (#2,{#3-0.6})
+    node[midway, font=\footnotesize\bfseries] {#5};}
+
+% System boundary of a use case diagram, with room for its name on top:
+% \umlsystem{LabLend}{(uc1)(uc2)(uc3)}
+\newcommand\umlsystem[2]{%
+  \node[inner xsep=5mm, inner ysep=4mm, fit=#2] (umlsystem) {};
+  \draw (umlsystem.south west) rectangle ([yshift=5mm]umlsystem.north east);
+  \node[anchor=north, font=\footnotesize\bfseries]
+    at ([yshift=4.5mm]umlsystem.north) {#1};}
+
+\endinput

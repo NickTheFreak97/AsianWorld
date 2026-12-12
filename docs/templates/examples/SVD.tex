@@ -1,0 +1,160 @@
+% Example Software Version Description for LabLend, a fictional system.
+% It shows the form of a filled SVD; it is not part of any real project.
+\documentclass[11pt,a4paper]{article}
+\makeatletter\def\input@path{{common/}{../common/}}\makeatother
+\usepackage{mil498}
+
+\docnumber{LL-SVD-003}
+\docversion{1.0}
+\docdate{2027-01-08}
+\doctitle{Software Version Description}
+\docshort{SVD}
+\didnumber{DI-IPSC-81442}
+\systemname{LabLend}
+\csciname{LabLend Server (LL), version 0.3.0}
+\contract{Software Engineering course, 2026/27}
+\preparedfor{Course instructor}
+\preparedby{A.~Student}
+\releaseauthority{A.~Student}
+\approvalauthority{Course instructor}
+\distribution{Example document describing a fictional system.}
+
+\begin{document}
+\makedidtitle
+
+\begin{changerecord}
+  \change{1.0}{2027-01-08}{Release of v0.3.0 (end of C1)}{A.~Student}
+\end{changerecord}
+
+\makedidcontents
+
+% =====================================================================
+\section{Scope}
+\subsection{Identification}
+This document describes version 0.3.0 of the CSCI \emph{LabLend Server} (LL), the third build of LabLend. It is meant for the acquirer and the department IT office; both receive the full release, source included.
+\subsection{System overview}
+LabLend is the equipment loan service of the electronics teaching laboratory (LL-OCD-001); LL is its only CSCI.
+\subsection{Document overview}
+Section 3 lists what the release contains, what changed since v0.2.0, how to install it and its known problems.
+
+% =====================================================================
+\section{Referenced documents}
+\begin{itemize}[nosep]
+  \item LL-STR-003, \emph{Software Test Report} for v0.3.0.
+  \item Keep a Changelog 1.1.0, \texttt{keepachangelog.com}, for the grouping of section 3.3.
+\end{itemize}
+
+% =====================================================================
+\section{Version description}
+\subsection{Inventory of materials released}
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Materials released.}\\
+  \toprule
+  Material & Identifier & Version \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Material & Identifier & Version \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Source code & Repository \texttt{lablend}, tag \texttt{v0.3.0}, commit \texttt{4f2c9e1} & 0.3.0 \\
+  Container image & \texttt{registry.dept.example/lablend:0.3.0} & 0.3.0 \\
+  SRS & LL-SRS-001 & 0.3 \\
+  SDD & LL-SDD-001 & 0.3 \\
+  STD & LL-STD-001 & 0.2 \\
+  STR & LL-STR-003 & 1.0 \\
+\end{xltabular}
+The source is licensed under the Apache License 2.0; no handling restrictions apply.
+
+\subsection{Inventory of software contents}
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+  \caption{Files of the release.}\\
+  \toprule
+  File & Content & SHA-256 (first 12) \\
+  \midrule
+  \endfirsthead
+  \toprule
+  File & Content & SHA-256 (first 12) \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{lablend-0.3.0.jar} & Application & \texttt{9b1e0c44d2a7} \\
+  \texttt{V1\_\_catalogue.sql} & Migration: items, categories & \texttt{2c7f13e9a0b5} \\
+  \texttt{V2\_\_loans.sql} & Migration: loans & \texttt{e41d0a6b93f2} \\
+  \texttt{V3\_\_loan\_active\_index.sql} & Migration: DD-03 index & \texttt{70ac5f1e28d4} \\
+  \texttt{V4\_\_outbox.sql} & Migration: outbox, suspensions & \texttt{c3b8e2970f61} \\
+  \texttt{nginx/lablend.conf} & Reverse proxy configuration & \texttt{5ad902be71c3} \\
+\end{xltabular}
+
+\subsection{Changes installed}
+Changes since v0.2.0, grouped as in Keep a Changelog; numbers are issues.
+\paragraph*{Added}
+\begin{itemize}[nosep]
+  \item Hand-over and return of items, UC-04 and UC-05 (\#31, \#33).
+  \item Scheduled job for expiry, overdue marking and reminders, DD-04 (\#36).
+  \item Email notifications through the outbox, DD-05 (\#38).
+\end{itemize}
+\paragraph*{Changed}
+\begin{itemize}[nosep]
+  \item The request page shows how many loans of the allowance are in use (\#40).
+\end{itemize}
+\paragraph*{Fixed}
+\begin{itemize}[nosep]
+  \item A rejection with an empty reason was accepted (\#44).
+\end{itemize}
+\paragraph*{Security}
+\begin{itemize}[nosep]
+  \item Session cookie set to \texttt{SameSite=Lax} (\#45).
+\end{itemize}
+
+\subsection{Adaptation data}
+Read from environment variables at start-up. The last two rows of table~\ref{tab:adapt} are new in this version.
+\begin{xltabular}{\linewidth}{@{}l l X@{}}
+  \caption{Adaptation data (SRS-ADP-01).}\label{tab:adapt}\\
+  \toprule
+  Variable & Default & Meaning \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Variable & Default & Meaning \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{LABLEND\_ALLOWANCE} & 3 & Loans a Student may hold \\
+  \texttt{LABLEND\_MAX\_DAYS} & 14 & Longest loan \\
+  \texttt{LABLEND\_EXPIRY\_HOURS} & 48 & Collection window \\
+  \texttt{LABLEND\_REMINDER\_DAYS} & 2 & Reminder lead \\
+  \texttt{LABLEND\_LAB\_DAYS} & MON--FRI & Days the desk is open \\
+  \texttt{LABLEND\_ZONE} & Europe/Rome & Local time zone \\
+  \texttt{LABLEND\_MAIL\_RATE} & 100 & Emails per hour \\
+\end{xltabular}
+
+\subsection{Related documents}
+LL-OCD-001 version 1.0, LL-SDP-001 version 1.1 and LL-STP-001 version 1.0 apply to this version and are unchanged.
+
+\subsection{Installation instructions}
+\begin{enumerate}[label=(\alph*), nosep]
+  \item Pull the image and restart the service: \texttt{systemctl restart lablend}. Migrations V3 and V4 run at start-up.
+  \item Before restarting, set \texttt{LABLEND\_ZONE} and \texttt{LABLEND\_MAIL\_RATE} in \texttt{/etc/lablend.env}.
+  \item Take a database backup before the restart: V3 cannot be rolled back if two open loans already share an item; the migration then stops and lists them.
+  \item Open \texttt{/actuator/health} (expect \texttt{UP}), then run TC-LOAN-01 by hand.
+  \item Contact: A.~Student, through the project issue tracker.
+\end{enumerate}
+
+\subsection{Possible problems and known errors}
+\begin{itemize}
+  \item \#57: loans become Overdue one or two hours after local midnight (LL-STR-003, 4.2.2.1). \emph{Recognise}: the overdue list is empty just after midnight. \emph{Handle}: technicians check the overdue list after 02:00. Fix planned for v0.4.0.
+  \item \#59: links in emails start with \texttt{http://} when the proxy omits \texttt{X-Forwarded-Proto}. \emph{Avoid}: use the shipped \texttt{nginx/lablend.conf}, which sets it.
+\end{itemize}
+
+% =====================================================================
+\section{Notes}
+\begin{description}[nosep]
+  \item[Migration] A versioned SQL script applied once, in order, at start-up.
+\end{description}
+
+\end{document}
